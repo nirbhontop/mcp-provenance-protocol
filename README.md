@@ -2,10 +2,15 @@
 
 > An original, open-source protocol proposal for **verifiable data lineage across
 > independent Model Context Protocol (MCP) servers and AI-agent workflows.**
->
-> **Status: Phase 1–2 (research + design) complete and awaiting review. No production
-> code yet — by design.** Per the project plan, implementation does not begin until the
-> research gap, protocol semantics, threat model, and initial architecture are reviewed.
+
+**🌐 Website: https://nirbhontop.github.io/mcp-provenance-protocol/** — abstract, the
+prior-art gap, working principle, measured readings, architecture, and references.
+
+> **Status: Phases 1–3 complete.** Research + design reviewed; the crypto + envelope core
+> (`mpp-core`, `mpp-crypto`, `mpp-envelope`) is implemented with 20 passing tests, a
+> committed conformance vector, and a real measurement workbench (`mpp-bench`). The lineage
+> DAG, trust-policy engine, TypeScript SDK, and the full adversarial benchmark suite are
+> Phases 4–7. See [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md) for the honest ledger.
 
 MPP is **not** another MCP server, AI wrapper, observability dashboard, logging system, or
 generic crypto-verification tool. It occupies a specific, evidenced gap: a **signed,

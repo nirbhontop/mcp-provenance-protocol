@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>MPP — MCP Provenance Protocol</title>
+<meta name="description" content="MCP Provenance Protocol (MPP): a signed, content-addressed envelope for verifiable, multi-parent data lineage across independent Model Context Protocol servers." />
+<style>
+  :root{
+    --bg:#0b0c0e; --panel:#111317; --panel2:#15181d; --line:#23272e;
+    --ink:#c9ced6; --ink-dim:#8a929d; --ink-faint:#5b636d;
+    --teal:#6ee7d0; --amber:#f0b86e; --red:#f08e8e; --violet:#b3a6f0;
+    --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --serif:Georgia,"Times New Roman",serif;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--serif);
+    font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+  a{color:var(--teal);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .mono{font-family:var(--mono)}
+  .wrap{max-width:860px;margin:0 auto;padding:0 24px}
+  /* nav */
+  nav{position:sticky;top:0;z-index:10;background:rgba(11,12,14,.82);
+    backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;align-items:center;gap:22px;height:56px}
+  .brand{font-family:var(--mono);font-weight:600;letter-spacing:.14em;font-size:13px;color:var(--ink)}
+  .brand b{color:var(--teal)}
+  nav .links{margin-left:auto;display:flex;gap:20px;font-family:var(--mono);font-size:12.5px;letter-spacing:.04em}
+  nav .links a{color:var(--ink-dim)}
+  nav .links a:hover{color:var(--ink);text-decoration:none}
+  .skip{position:absolute;left:-999px}
+  /* hero */
+  header.hero{padding:76px 0 40px;border-bottom:1px solid var(--line)}
+  .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--teal)}
+  h1.title{font-family:var(--sans);font-weight:800;letter-spacing:-.02em;font-size:54px;line-height:1.02;margin:16px 0 10px}
+  .tagline{font-family:var(--sans);font-size:21px;color:var(--ink);max-width:640px;margin:0 0 8px}
+  .sub{color:var(--ink-dim);font-size:16px;max-width:660px}
+  .cta{display:flex;gap:12px;margin-top:26px;flex-wrap:wrap}
+  .btn{font-family:var(--mono);font-size:13px;padding:10px 16px;border:1px solid var(--line);
+    border-radius:7px;color:var(--ink);background:var(--panel)}
+  .btn:hover{border-color:var(--teal);text-decoration:none;color:#fff}
+  .btn.primary{background:var(--teal);color:#06231d;border-color:var(--teal);font-weight:600}
+  .btn.primary:hover{background:#8bf0dc;color:#06231d}
+  .stamp{font-family:var(--mono);font-size:11.5px;color:var(--ink-faint);margin-top:26px;letter-spacing:.02em}
+  /* metric strip */
+  .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);
+    border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:36px 0}
+  .metric{background:var(--panel);padding:18px 16px}
+  .metric .n{font-family:var(--mono);font-size:24px;color:var(--teal);font-weight:600}
+  .metric .l{font-size:13px;color:var(--ink);margin-top:4px;font-family:var(--sans)}
+  .metric .c{font-size:11.5px;color:var(--ink-faint);margin-top:6px;font-family:var(--mono);line-height:1.4}
+  /* sections */
+  section{padding:54px 0;border-bottom:1px solid var(--line)}
+  .seclabel{font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:var(--ink-faint);text-transform:uppercase}
+  h2{font-family:var(--sans);font-weight:750;font-size:30px;letter-spacing:-.01em;margin:8px 0 18px}
+  h2::after{content:".";color:var(--teal)}
+  h3{font-family:var(--sans);font-weight:700;font-size:19px;margin:28px 0 8px}
+  p{margin:0 0 16px}
+  .lead{font-size:19px;color:var(--ink)}
+  .dim{color:var(--ink-dim)}
+  ul{padding-left:20px}
+  li{margin:6px 0}
+  code{font-family:var(--mono);font-size:13.5px;background:var(--panel2);padding:1px 6px;border-radius:4px;color:var(--amber)}
+  pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;
+    overflow:auto;font-family:var(--mono);font-size:13px;line-height:1.55;color:var(--ink)}
+  pre .k{color:var(--teal)} pre .s{color:var(--amber)} pre .c{color:var(--ink-faint)} pre .r{color:var(--red)}
+  figure{margin:24px 0}
+  figcaption{font-family:var(--mono);font-size:11.5px;color:var(--ink-faint);margin-top:8px;letter-spacing:.02em}
+  /* tables */
+  table{width:100%;border-collapse:collapse;font-size:14px;margin:14px 0}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-dim);font-weight:500}
+  td.mono,th.mono{font-family:var(--mono);font-size:12.5px}
+  .tick{color:var(--teal)} .cross{color:var(--red)} .part{color:var(--amber)}
+  /* stage list */
+  .stage{display:flex;gap:18px;padding:18px 0;border-top:1px solid var(--line)}
+  .stage:first-child{border-top:none}
+  .stage .no{font-family:var(--mono);font-size:13px;color:var(--teal);min-width:26px}
+  .stage .body{flex:1}
+  .stage h3{margin:0 0 6px}
+  /* panels grid */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+  .card h3{margin:0 0 6px;font-size:16px}
+  .card p{font-size:14px;color:var(--ink-dim);margin:0}
+  .card .tag{font-family:var(--mono);font-size:11px;color:var(--ink-faint)}
+  .callout{background:linear-gradient(180deg,rgba(110,231,208,.06),transparent);
+    border:1px solid var(--line);border-left:2px solid var(--teal);border-radius:8px;padding:16px 18px;margin:18px 0}
+  .warn{border-left-color:var(--amber);background:linear-gradient(180deg,rgba(240,184,110,.06),transparent)}
+  .never{border-left-color:var(--red);background:linear-gradient(180deg,rgba(240,142,142,.06),transparent)}
+  .refs{counter-reset:ref;font-size:14px}
+  .refs .r{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+  .refs .r .n{font-family:var(--mono);color:var(--ink-faint);min-width:30px}
+  .refs .r .n::before{counter-increment:ref;content:"["counter(ref)"]"}
+  footer{padding:40px 0 70px;color:var(--ink-faint);font-family:var(--mono);font-size:12px}
+  footer a{color:var(--ink-dim)}
+  .grade{font-family:var(--mono);font-size:11px;padding:1px 6px;border-radius:4px;border:1px solid var(--line);color:var(--ink-dim)}
+  @media(max-width:720px){
+    h1.title{font-size:38px}.metrics{grid-template-columns:repeat(2,1fr)}
+    .grid2{grid-template-columns:1fr}nav .links{display:none}
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<nav><div class="wrap">
+  <span class="brand"><b>◇</b> MPP</span>
+  <div class="links">
+    <a href="#abstract">Abstract</a>
+    <a href="#gap">Gap</a>
+    <a href="#protocol">Protocol</a>
+    <a href="#eval">Evaluation</a>
+    <a href="#refs">References</a>
+    <a href="https://github.com/nirbhontop/mcp-provenance-protocol">GitHub ↗</a>
+  </div>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <div class="kicker">Protocol proposal · Rust · Apache-2.0</div>
+  <h1 class="title">MCP Provenance<br>Protocol</h1>
+  <p class="tagline">Verifiable, multi-parent data lineage across independent MCP servers.</p>
+  <p class="sub">A signed, content-addressed envelope that lets a downstream Model Context Protocol
+  server reference the exact upstream outputs that produced its input — so a third party can
+  reconstruct the multi-hop lineage DAG, detect tampering, and see missing lineage explicitly,
+  while never confusing authenticity with truthfulness.</p>
+  <div class="cta">
+    <a class="btn primary" href="https://github.com/nirbhontop/mcp-provenance-protocol">Read the source</a>
+    <a class="btn" href="https://github.com/nirbhontop/mcp-provenance-protocol/releases/tag/v0.1.0">Release v0.1.0</a>
+    <a class="btn" href="#eval">Measured readings</a>
+  </div>
+  <div class="stamp">v0.1.0 · Phase 3 of 7 complete · measured at commit <code>dbf2fed</code>, windows/x86-64, 20 logical CPUs, release profile</div>
+</div></header>
+
+<main id="main"><div class="wrap">
+
+  <div class="metrics">
+    <div class="metric"><div class="n">5 / 5</div><div class="l">objects in the worked DAG verified</div><div class="c">5 distinct operator keys; 1 multi-parent node</div></div>
+    <div class="metric"><div class="n">5 / 5</div><div class="l">adversarial scenarios detected</div><div class="c">tamper, forgery, gaps, reorder</div></div>
+    <div class="metric"><div class="n">~69µs</div><div class="l">median envelope sign</div><div class="c">verify 118µs · integrity 6µs · n=20k</div></div>
+    <div class="metric"><div class="n">512 B</div><div class="l">envelope overhead</div><div class="c">over 136 B of content, one origin object</div></div>
+  </div>
+
+  <!-- ABSTRACT -->
+  <section id="abstract">
+    <div class="seclabel">01 · Abstract</div>
+    <h2>Recording that a call happened is not preserving what flowed</h2>
+    <p class="lead">An autonomous agent retrieves data from a GitHub server, passes it to a database
+    server, has a transformation server modify it, and an analytics server draw a conclusion it
+    presents to a user. Logs record that each call occurred. They do not preserve verifiable lineage
+    of the <em>information</em>: that the conclusion is the unaltered derivative of both the original
+    issue and the classification, signed by whoever produced each step, checkable by someone who ran
+    none of it.</p>
+    <p class="dim">MPP is a protocol-layer answer. It is not another MCP server, AI wrapper,
+    observability dashboard, logging system, or generic verification tool. It rides the MCP
+    specification's sanctioned <code>_meta</code> extension point and composes settled cryptographic
+    primitives into the one shape the surrounding ecosystem leaves open: signed, multi-parent,
+    cross-operator data lineage that a third party can reconstruct and audit.</p>
+  </section>
+
+  <!-- PROBLEM FIGURE -->
+  <section id="problem">
+    <div class="seclabel">02 · The workflow under scrutiny</div>
+    <h2>One output, many independent origins</h2>
+    <figure>
+<pre>
+  <span class="k">github</span>            <span class="k">parser</span>             <span class="k">classifier</span>
+  ┌──────────┐      ┌───────────────┐      ┌────────────────────┐
+  │ Issue #42│─────▶│ Structured    │─────▶│ Priority: high      │
+  │ (origin) │  A   │ issue data  B │      │ confidence 0.82   C │
+  └──────────┘      └───────┬───────┘      └──────────┬─────────┘
+                            │                         │
+                            │   ┌─────────────────────┘
+                            ▼   ▼   <span class="k">assessor</span>  (multi-parent: B and C)
+                      ┌────────────────────────────┐
+                      │ Final assessment: escalate D│
+                      └──────────────┬─────────────┘
+                                     ▼  <span class="k">responder</span>
+                              ┌──────────────┐
+                              │ Agent reply E│
+                              └──────────────┘
+</pre>
+      <figcaption>The brief's worked example. D derives from <em>both</em> B and C, signed by
+      different operators. MPP reconstructs A→B→C, {B,C}→D→E from the envelopes alone and reports
+      lineage back to both the original issue and the classification.</figcaption>
+    </figure>
+  </section>
+
+  <!-- GAP -->
+  <section id="gap">
+    <div class="seclabel">03 · Prior art &amp; the gap</div>
+    <h2>Everyone builds action receipts; nobody ships data lineage</h2>
+    <p>Across the MCP specification, five integrity SEPs, two IETF drafts, roughly eighteen
+    repositories, and six academic papers, the shape is consistent: systems record <em>what an agent
+    did</em> (linear, single-signer receipts) or <em>that a single call executed correctly</em>
+    (per-call attestations), or they track flow <em>inside one runtime</em> (information-flow
+    control). None exchanges signed, multi-parent data lineage between independently operated
+    servers.</p>
+    <table>
+      <thead><tr><th>Capability</th><th class="mono">MPP</th><th class="mono">W3C&nbsp;PROV</th><th class="mono">OTel</th><th class="mono">emirdag-SCITT</th><th class="mono">verifiable-mcp</th></tr></thead>
+      <tbody>
+        <tr><td>Signed, content-integrity records</td><td class="tick">✔</td><td class="cross">✘</td><td class="cross">✘</td><td class="tick">✔</td><td class="tick">✔</td></tr>
+        <tr><td>Multi-parent derivation</td><td class="tick">✔</td><td class="part">model</td><td class="cross">✘</td><td class="cross">1 parent</td><td class="cross">✘</td></tr>
+        <tr><td>Cross-operator lineage edges</td><td class="tick">✔</td><td class="part">no crypto</td><td class="cross">✘</td><td class="cross">1 chain/agent</td><td class="cross">✘</td></tr>
+        <tr><td>3rd-party DAG reconstruction</td><td class="tick">✔</td><td class="part">◑</td><td class="cross">✘</td><td class="part">via log</td><td class="cross">✘</td></tr>
+        <tr><td>Explicit missing / partial lineage</td><td class="tick">✔</td><td class="cross">✘</td><td class="cross">✘</td><td class="cross">✘</td><td class="part">binary</td></tr>
+        <tr><td>Refuses authenticity ≡ truth</td><td class="tick">✔</td><td class="dim">n/a</td><td class="dim">n/a</td><td class="part">◑</td><td class="part">◑</td></tr>
+      </tbody>
+    </table>
+    <p class="dim" style="font-size:14px">The closest neighbours bound the gap from both sides: the
+    <code>emirdag-scitt</code> IETF draft reaches furthest toward lineage but stops at one parent and
+    one linear chain per agent; <code>jardenberg/verifiable-mcp</code> has the right signed-envelope
+    shape but no cross-server parent edges at all.</p>
+    <div class="callout">
+      <strong>The honest headline.</strong> Every <em>primitive</em> MPP uses — Ed25519, JCS, content
+      hashing, JWS, SCITT anchoring, PROV vocabulary — is reused and claimed as nobody's invention.
+      The differentiated contribution, graded <span class="grade">[4] potentially differentiated</span>
+      and to be confirmed or demoted by benchmark, is the <em>composition in the MCP data-flow
+      domain</em>. We never assert "first of its kind" without the evidence recorded in
+      <a href="https://github.com/nirbhontop/mcp-provenance-protocol/blob/main/research/PRIOR_ART.md">research/</a>.
+    </div>
+  </section>
+
+  <!-- PROTOCOL -->
+  <section id="protocol">
+    <div class="seclabel">04 · Working principle</div>
+    <h2>How MPP produces and verifies lineage</h2>
+
+    <div class="stage"><div class="no">01</div><div class="body">
+      <h3>Hash the content, not the bytes</h3>
+      <p class="dim">A data object is named by the digest of its <em>canonical</em> form —
+      <code>BLAKE3(JCS(structuredContent))</code> — so cosmetic reserialization (key order,
+      whitespace) does not break integrity, while any value change flips the digest. An optional
+      second digest pins the exact UTF-8 bytes of a text arm.</p>
+    </div></div>
+
+    <div class="stage"><div class="no">02</div><div class="body">
+      <h3>Bind each parent by its exact digest</h3>
+      <p class="dim">A derived object carries one edge per parent. Each edge records the parent's
+      provenance id <em>and</em> its content digest, so a parent cannot be swapped without breaking
+      the edge. Several edges express true multi-parent derivation; edges whose endpoints are signed
+      by different operators cross a trust boundary.</p>
+    </div></div>
+
+    <div class="stage"><div class="no">03</div><div class="body">
+      <h3>Sign the view, carry it in <code>_meta</code></h3>
+      <p class="dim">The envelope minus its signature and anchor is canonicalized and signed with a
+      detached Ed25519 JWS; the key id is an RFC 7638 thumbprint. It travels on the MCP result at
+      <code>result._meta["dev.mpp.v0/provenance"]</code> — a non-reserved prefix, so no specification
+      change is required.</p>
+    </div></div>
+
+    <div class="stage"><div class="no">04</div><div class="body">
+      <h3>Reconstruct the DAG from the envelopes alone</h3>
+      <p class="dim">A verifier that ran none of the steps collects the content-addressed envelopes,
+      resolves each edge to the parent it names, and assembles the multi-hop graph. A referenced
+      parent that is absent becomes a typed <em>gap</em> node; completeness is measured and reported,
+      never silently assumed.</p>
+    </div></div>
+
+    <div class="stage"><div class="no">05</div><div class="body">
+      <h3>Return a multi-axis verdict</h3>
+      <p class="dim">Verification is deterministic and needs no LLM. It yields independent axes —
+      integrity, authenticity, trust, freshness, completeness, consistency — and a trust tier
+      (self-signed, known-key, anchored). There is deliberately <em>no correctness axis</em>.</p>
+    </div></div>
+
+    <h3>The envelope</h3>
+    <figure>
+<pre>{
+  <span class="k">"mpp"</span>: <span class="s">"0.1"</span>,
+  <span class="k">"pid"</span>: <span class="s">"mpp:obj:7cfcdedb…"</span>,            <span class="c">// content-addressed</span>
+  <span class="k">"object"</span>: {
+    <span class="k">"content"</span>: { <span class="k">"digest"</span>: <span class="s">"blake3:7cfcdedb…"</span>, <span class="k">"canon"</span>: <span class="s">"jcs"</span> },
+    <span class="k">"media_type"</span>: <span class="s">"application/json"</span>, <span class="k">"size"</span>: 82
+  },
+  <span class="k">"transform"</span>: {                            <span class="c">// derived objects only</span>
+    <span class="k">"descriptor"</span>: <span class="s">"final-assessment"</span>,       <span class="c">// a CLAIM, not a proof</span>
+    <span class="k">"actor"</span>: <span class="s">"mpp:agent:…"</span>,
+    <span class="k">"parents"</span>: [                            <span class="c">// multi-parent, cross-operator</span>
+      { <span class="k">"pid"</span>:<span class="s">"mpp:obj:B…"</span>, <span class="k">"content_digest"</span>:<span class="s">"blake3:B…"</span>, <span class="k">"relation"</span>:<span class="s">"wasDerivedFrom"</span> },
+      { <span class="k">"pid"</span>:<span class="s">"mpp:obj:C…"</span>, <span class="k">"content_digest"</span>:<span class="s">"blake3:C…"</span>, <span class="k">"relation"</span>:<span class="s">"wasDerivedFrom"</span> }
+    ]
+  },
+  <span class="k">"sig"</span>: { <span class="k">"alg"</span>:<span class="s">"EdDSA"</span>, <span class="k">"kid"</span>:<span class="s">"9ZP03Nu8…"</span>, <span class="k">"jws"</span>:<span class="s">"eyJhbG…..gi3RA…"</span> }
+}</pre>
+      <figcaption>Abridged from the committed conformance vector. The signed view excludes
+      <code>sig</code> and <code>anchor</code> so a transparency receipt can be attached without
+      re-signing.</figcaption>
+    </figure>
+  </section>
+
+  <!-- HONESTY -->
+  <section id="honesty">
+    <div class="seclabel">05 · What MPP refuses to claim</div>
+    <h2>Authenticity is not truthfulness</h2>
+    <p>The discipline that separates a defensible provenance protocol from one that overclaims: a
+    signature over a statement proves <em>who asserted it</em> and that the bytes are intact. It
+    proves nothing about whether the assertion is true or the transformation was performed correctly.</p>
+    <div class="never">
+      <strong>Out of scope, by design — surfaced in the verdict, never hidden:</strong>
+      <ul class="dim">
+        <li><strong>Transformation correctness.</strong> A signed "priority = high" is a signed claim, not a proof the classifier is right.</li>
+        <li><strong>Source truthfulness.</strong> MPP proves data <em>came from</em> a claimed source; an honest server can faithfully relay a lie.</li>
+        <li><strong>Completeness against a lying omitter.</strong> A malicious server can under-report its own inputs; MPP detects the discontinuity and lowers the verdict rather than ever reporting a false "complete".</li>
+        <li><strong>Flow prevention.</strong> MPP is evidence, not a firewall — it informs an information-flow-control decision, it does not make one.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- EVALUATION -->
+  <section id="eval">
+    <div class="seclabel">06 · Evaluation</div>
+    <h2>Real readings from the workbench</h2>
+    <p>The numbers below are produced at run time by <code>mpp-bench</code>; none is hand-entered. It
+    builds the worked five-operator DAG as real signed envelopes, reconstructs and verifies it, runs
+    five adversarial scenarios, and times the core operations over 20,000 iterations each.</p>
+
+    <h3>Lineage &amp; tamper detection</h3>
+    <table>
+      <thead><tr><th>Check</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td>Worked DAG: objects / edges / multi-parent nodes</td><td class="mono tick">5 / 5 / 1 — verified clean</td></tr>
+        <tr><td>Integrity &amp; authenticity (5 objects, 5 keys)</td><td class="mono tick">5/5 and 5/5 pass</td></tr>
+        <tr><td>Modified source → integrity fails</td><td class="mono tick">detected</td></tr>
+        <tr><td>Forged signature → authenticity fails under real key</td><td class="mono tick">detected</td></tr>
+        <tr><td>Missing parent → dangling edges</td><td class="mono tick">detected (2 dangling)</td></tr>
+        <tr><td>Tamper propagation → downstream edge breaks</td><td class="mono tick">detected</td></tr>
+        <tr><td>Reordered envelope bag → reconstruction</td><td class="mono tick">order-independent</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Core operation latency <span class="dim" style="font-size:13px">(n = 20,000; release)</span></h3>
+    <table>
+      <thead><tr><th>Operation</th><th class="mono">min</th><th class="mono">median</th><th class="mono">mean</th><th class="mono">p99</th></tr></thead>
+      <tbody>
+        <tr><td>sign (origin envelope)</td><td class="mono">31.6µs</td><td class="mono">69.3µs</td><td class="mono">89.4µs</td><td class="mono">489.6µs</td></tr>
+        <tr><td>verify authenticity</td><td class="mono">114.9µs</td><td class="mono">117.7µs</td><td class="mono">165.9µs</td><td class="mono">1299.6µs</td></tr>
+        <tr><td>verify integrity</td><td class="mono">5.6µs</td><td class="mono">6.0µs</td><td class="mono">9.2µs</td><td class="mono">7.7µs</td></tr>
+        <tr><td>BLAKE3 content digest</td><td class="mono">0.4µs</td><td class="mono">0.4µs</td><td class="mono">0.5µs</td><td class="mono">0.5µs</td></tr>
+      </tbody>
+    </table>
+    <p class="dim" style="font-size:13.5px">Size: a 136-byte content object yields a 648-byte signed
+    envelope (387-byte signed view) — a 512-byte overhead, dominated by the base64url JWS and the
+    digest strings.</p>
+
+    <div class="warn callout">
+      <strong>Scope &amp; caveats.</strong> This exercises the <strong>Phase 3 core</strong>
+      (<code>mpp-core</code>, <code>mpp-crypto</code>, <code>mpp-envelope</code>) plus an inline
+      lineage-binding check that prefigures <code>mpp-lineage</code>. The standalone lineage / verify
+      crates, the trust-policy engine, and the full suite from the brief (≥10 simulated servers, ≥100
+      multi-hop workflows) are <strong>not yet built</strong> — they are Phases 4–7. Latencies are
+      wall-clock on one machine and include (de)serialization; Ed25519 verification is not the
+      fastest-possible path and batch verification is future work. Reproduce:
+      <pre style="margin-top:12px">$ <span class="k">cargo run -p mpp-bench --release</span>
+  <span class="c"># → benchmarks/results/phase3.json</span></pre>
+    </div>
+  </section>
+
+  <!-- ARCHITECTURE -->
+  <section id="arch">
+    <div class="seclabel">07 · Architecture</div>
+    <h2>Seven crates, a pure verifier, cross-language conformance</h2>
+    <div class="grid2">
+      <div class="card"><span class="tag">rust · shipped</span><h3>mpp-core</h3><p>Digests, ids, PROV relations, the multi-axis verdict with no correctness axis.</p></div>
+      <div class="card"><span class="tag">rust · shipped</span><h3>mpp-crypto</h3><p>BLAKE3 / SHA-256, Ed25519 detached JWS, RFC 7638 key ids, algorithm-confusion guards.</p></div>
+      <div class="card"><span class="tag">rust · shipped</span><h3>mpp-envelope</h3><p>Schema, JCS canonicalization, bounded parsing, sign + integrity/authenticity verification.</p></div>
+      <div class="card"><span class="tag">rust · phase 4</span><h3>mpp-lineage · mpp-verify</h3><p>DAG reconstruction, gap nodes, completeness; the trust-policy engine as a pure function.</p></div>
+      <div class="card"><span class="tag">ts · phase 5</span><h3>typescript-sdk · mcp-adapter</h3><p>Middleware that injects and extracts envelopes in <code>_meta</code>; cross-verifies the Rust vectors in CI.</p></div>
+      <div class="card"><span class="tag">phase 6–7</span><h3>benchmarks · explorer</h3><p>10-server / 100-workflow adversarial suite; a React DAG visualizer; the normative spec.</p></div>
+    </div>
+  </section>
+
+  <!-- REFERENCES -->
+  <section id="refs">
+    <div class="seclabel">08 · References</div>
+    <h2>Standards, proposals, and prior work examined</h2>
+    <div class="refs">
+      <div class="r"><span class="n"></span><div>Model Context Protocol specification, 2025-11-25 — <code>_meta</code>, tool results, structured content. <a href="https://modelcontextprotocol.io/specification/2025-11-25/server/tools">modelcontextprotocol.io</a></div></div>
+      <div class="r"><span class="n"></span><div>W3C PROV-O: The PROV Ontology — entities, activities, agents, <code>wasDerivedFrom</code>. <a href="https://www.w3.org/TR/prov-o/">w3.org/TR/prov-o</a></div></div>
+      <div class="r"><span class="n"></span><div>IETF RFC 9943 — An Architecture for Trustworthy and Transparent Digital Supply Chains (SCITT). <a href="https://www.rfc-editor.org/rfc/rfc9943">rfc-editor.org</a></div></div>
+      <div class="r"><span class="n"></span><div>RFC 8785 — JSON Canonicalization Scheme (JCS). <a href="https://www.rfc-editor.org/rfc/rfc8785">rfc-editor.org</a></div></div>
+      <div class="r"><span class="n"></span><div>RFC 8037 / 7638 / 7515 — EdDSA in JOSE, JWK thumbprints, JSON Web Signature.</div></div>
+      <div class="r"><span class="n"></span><div>C2PA Technical Specification — content credentials, ingredients, hard/soft binding. <a href="https://c2pa.org/specifications/specifications/2.2/specs/C2PA_Specification.html">c2pa.org</a></div></div>
+      <div class="r"><span class="n"></span><div>OpenTelemetry GenAI/MCP semantic conventions. <a href="https://github.com/open-telemetry/semantic-conventions-genai">open-telemetry/semantic-conventions-genai</a></div></div>
+      <div class="r"><span class="n"></span><div>IETF draft-emirdag-scitt-ai-agent-execution — AI Agent Execution Profile of SCITT. <a href="https://datatracker.ietf.org/doc/draft-emirdag-scitt-ai-agent-execution/">datatracker.ietf.org</a></div></div>
+      <div class="r"><span class="n"></span><div>IETF draft-sahu-agent-action-receipts — Signed, Hash-Chained Action Receipts for AI Agents. <a href="https://datatracker.ietf.org/doc/draft-sahu-agent-action-receipts/">datatracker.ietf.org</a></div></div>
+      <div class="r"><span class="n"></span><div>MCP SEPs #3354 (verifiable tool results), #3471 (tamper-evident receipts), #2787 (tool-call attestation), SEP-1766 (digest pinning). <a href="https://github.com/modelcontextprotocol/modelcontextprotocol/issues/3354">github.com/modelcontextprotocol</a></div></div>
+      <div class="r"><span class="n"></span><div>Wang et&nbsp;al., "From Agent Traces to Trust: A Survey of Evidence Tracing and Execution Provenance in LLM Agents," arXiv:2606.04990. <a href="https://arxiv.org/abs/2606.04990">arxiv.org</a></div></div>
+      <div class="r"><span class="n"></span><div>Costa et&nbsp;al., "Securing AI Agents with Information-Flow Control" (FIDES), arXiv:2505.23643. <a href="https://arxiv.org/abs/2505.23643">arxiv.org</a></div></div>
+      <div class="r"><span class="n"></span><div>Debenedetti et&nbsp;al., "Defeating Prompt Injections by Design" (CaMeL), arXiv:2503.18813. <a href="https://arxiv.org/abs/2503.18813">arxiv.org</a></div></div>
+      <div class="r"><span class="n"></span><div>Prakash, "AIP: Agent Identity Protocol for Verifiable Delegation Across MCP and A2A," arXiv:2603.24775. <a href="https://arxiv.org/abs/2603.24775">arxiv.org</a></div></div>
+      <div class="r"><span class="n"></span><div>jardenberg/verifiable-mcp; agent-receipts/obsigna — closest open-source neighbours. <a href="https://github.com/jardenberg/verifiable-mcp">github.com/jardenberg/verifiable-mcp</a></div></div>
+    </div>
+    <p class="dim" style="font-size:13.5px;margin-top:16px">Full prior-art catalogue with per-claim
+    novelty grading in
+    <a href="https://github.com/nirbhontop/mcp-provenance-protocol/tree/main/research">research/</a>.
+    Design docs — protocol semantics, threat model, architecture — in
+    <a href="https://github.com/nirbhontop/mcp-provenance-protocol/tree/main/docs">docs/</a>.</p>
+  </section>
+
+</div></main>
+
+<footer><div class="wrap">
+  MCP Provenance Protocol · v0.1.0 · Apache-2.0 ·
+  <a href="https://github.com/nirbhontop/mcp-provenance-protocol">source on GitHub</a><br>
+  An open protocol proposal. Numbers on this page are measured, dated, and reproducible; scope and
+  limitations are stated beside them.
+</div></footer>
+</body>
+</html>

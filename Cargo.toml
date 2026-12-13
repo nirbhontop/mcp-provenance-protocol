@@ -4,6 +4,7 @@ members = [
     "crates/mpp-core",
     "crates/mpp-crypto",
     "crates/mpp-envelope",
+    "benchmarks",
 ]
 
 [workspace.package]

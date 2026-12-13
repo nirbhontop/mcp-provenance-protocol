@@ -1,0 +1,17 @@
+[package]
+name = "mpp-crypto"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+description = "MPP cryptographic primitives: BLAKE3/SHA-256 content digests, Ed25519 signing, detached JWS, RFC 7638 key ids."
+
+[dependencies]
+mpp-core = { path = "../mpp-core" }
+blake3.workspace = true
+sha2.workspace = true
+ed25519-dalek.workspace = true
+rand_core.workspace = true
+base64.workspace = true
+serde_json.workspace = true

@@ -1,0 +1,22 @@
+{
+  "mpp": "0.1",
+  "pid": "mpp:obj:7cfcdedbd2a128d6f38f69008325b51654c43ebd21de88b0a3df06834b5522d7",
+  "object": {
+    "content": {
+      "digest": "blake3:7cfcdedbd2a128d6f38f69008325b51654c43ebd21de88b0a3df06834b5522d7",
+      "canon": "jcs"
+    },
+    "media_type": "application/json",
+    "size": 82
+  },
+  "source": {
+    "origin_id": "github.com/acme/widgets#issue/42",
+    "source_version": "etag:\"abc123\"",
+    "observed_at": "2026-12-13T10:00:00Z"
+  },
+  "sig": {
+    "alg": "EdDSA",
+    "kid": "9ZP03Nu8GrXPAUkbKNxHOKBzxPX83SShgFkRNK-f2lw",
+    "jws": "eyJhbGciOiJFZERTQSIsImtpZCI6IjlaUDAzTnU4R3JYUEFVa2JLTnhIT0tCenhQWDgzU1NoZ0ZrUk5LLWYybHcifQ..gi3RAsC-Y7Nq_tHCRcrxLMn9eEK7Ci4KKZi2o3kAgDNSp7qMvJmcZfT4FbacnkJv1R8zUcyijXWO_OiN8HOiBg"
+  }
+}

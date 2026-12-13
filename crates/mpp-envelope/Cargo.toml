@@ -1,0 +1,15 @@
+[package]
+name = "mpp-envelope"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+description = "MPP provenance envelope: schema, JCS canonicalization, bounded parsing, sign & verify."
+
+[dependencies]
+mpp-core = { path = "../mpp-core" }
+mpp-crypto = { path = "../mpp-crypto" }
+serde.workspace = true
+serde_json.workspace = true
+serde_jcs = "0.1"

@@ -119,7 +119,7 @@
 </div></nav>
 
 <header class="hero"><div class="wrap">
-  <div class="kicker">Protocol proposal · Rust · Apache-2.0</div>
+  <div class="kicker">Protocol proposal · Rust + TypeScript · Apache-2.0</div>
   <h1 class="title">MCP Provenance<br>Protocol</h1>
   <p class="tagline">Verifiable, multi-parent data lineage across independent MCP servers.</p>
   <p class="sub">A signed, content-addressed envelope that lets a downstream Model Context Protocol
@@ -128,19 +128,19 @@
   while never confusing authenticity with truthfulness.</p>
   <div class="cta">
     <a class="btn primary" href="https://github.com/nirbhontop/mcp-provenance-protocol">Read the source</a>
-    <a class="btn" href="https://github.com/nirbhontop/mcp-provenance-protocol/releases/tag/v0.1.0">Release v0.1.0</a>
+    <a class="btn" href="https://github.com/nirbhontop/mcp-provenance-protocol/releases/tag/v0.2.0">Release v0.2.0</a>
     <a class="btn" href="#eval">Measured readings</a>
   </div>
-  <div class="stamp">v0.1.0 · Phase 3 of 7 complete · measured at commit <code>dbf2fed</code>, windows/x86-64, 20 logical CPUs, release profile</div>
+  <div class="stamp">v0.2.0 · Phase 4 of 7 complete · 73 tests (61 Rust + 12 TypeScript) · 5 Rust crates + TS SDK · cross-language conformance verified</div>
 </div></header>
 
 <main id="main"><div class="wrap">
 
   <div class="metrics">
-    <div class="metric"><div class="n">5 / 5</div><div class="l">objects in the worked DAG verified</div><div class="c">5 distinct operator keys; 1 multi-parent node</div></div>
-    <div class="metric"><div class="n">5 / 5</div><div class="l">adversarial scenarios detected</div><div class="c">tamper, forgery, gaps, reorder</div></div>
-    <div class="metric"><div class="n">~69µs</div><div class="l">median envelope sign</div><div class="c">verify 118µs · integrity 6µs · n=20k</div></div>
-    <div class="metric"><div class="n">512 B</div><div class="l">envelope overhead</div><div class="c">over 136 B of content, one origin object</div></div>
+    <div class="metric"><div class="n">73</div><div class="l">total tests passing</div><div class="c">61 Rust + 12 TypeScript cross-language</div></div>
+    <div class="metric"><div class="n">5 crates</div><div class="l">Rust + TypeScript SDK</div><div class="c">core, crypto, envelope, lineage, verify</div></div>
+    <div class="metric"><div class="n">16 / 20</div><div class="l">adversarial attack classes</div><div class="c">cycles, forgery, gaps, bounds, substitution</div></div>
+    <div class="metric"><div class="n">T0–T2</div><div class="l">trust tier evaluation</div><div class="c">enroll, revoke, rotate, per-node verdict</div></div>
   </div>
 
   <!-- ABSTRACT -->
@@ -347,11 +347,11 @@
     digest strings.</p>
 
     <div class="warn callout">
-      <strong>Scope &amp; caveats.</strong> This exercises the <strong>Phase 3 core</strong>
-      (<code>mpp-core</code>, <code>mpp-crypto</code>, <code>mpp-envelope</code>) plus an inline
-      lineage-binding check that prefigures <code>mpp-lineage</code>. The standalone lineage / verify
-      crates, the trust-policy engine, and the full suite from the brief (≥10 simulated servers, ≥100
-      multi-hop workflows) are <strong>not yet built</strong> — they are Phases 4–7. Latencies are
+      <strong>Scope &amp; caveats.</strong> Latency numbers are from the <strong>Phase 3</strong>
+      workbench (<code>mpp-core</code>, <code>mpp-crypto</code>, <code>mpp-envelope</code>).
+      Since Phase 4, the lineage DAG engine (<code>mpp-lineage</code>), trust-policy engine
+      (<code>mpp-verify</code>), and TypeScript SDK are <strong>shipped and tested</strong> (73 tests).
+      Large-graph benchmarks (≥10 simulated servers, ≥100 multi-hop workflows) are Phase 5+. Latencies are
       wall-clock on one machine and include (de)serialization; Ed25519 verification is not the
       fastest-possible path and batch verification is future work. Reproduce:
       <pre style="margin-top:12px">$ <span class="k">cargo run -p mpp-bench --release</span>
@@ -367,9 +367,10 @@
       <div class="card"><span class="tag">rust · shipped</span><h3>mpp-core</h3><p>Digests, ids, PROV relations, the multi-axis verdict with no correctness axis.</p></div>
       <div class="card"><span class="tag">rust · shipped</span><h3>mpp-crypto</h3><p>BLAKE3 / SHA-256, Ed25519 detached JWS, RFC 7638 key ids, algorithm-confusion guards.</p></div>
       <div class="card"><span class="tag">rust · shipped</span><h3>mpp-envelope</h3><p>Schema, JCS canonicalization, bounded parsing, sign + integrity/authenticity verification.</p></div>
-      <div class="card"><span class="tag">rust · phase 4</span><h3>mpp-lineage · mpp-verify</h3><p>DAG reconstruction, gap nodes, completeness; the trust-policy engine as a pure function.</p></div>
-      <div class="card"><span class="tag">ts · phase 5</span><h3>typescript-sdk · mcp-adapter</h3><p>Middleware that injects and extracts envelopes in <code>_meta</code>; cross-verifies the Rust vectors in CI.</p></div>
-      <div class="card"><span class="tag">phase 6–7</span><h3>benchmarks · explorer</h3><p>10-server / 100-workflow adversarial suite; a React DAG visualizer; the normative spec.</p></div>
+      <div class="card"><span class="tag">rust · shipped</span><h3>mpp-lineage</h3><p>DAG reconstruction, multi-parent edge verification, cycle/gap/component detection, bounded processing. 32 tests.</p></div>
+      <div class="card"><span class="tag">rust · shipped</span><h3>mpp-verify</h3><p>Trust policy engine (enroll/revoke/rotate), completeness scoring, consistency detection, full 6-axis verdict. 9 tests.</p></div>
+      <div class="card"><span class="tag">ts · shipped</span><h3>TypeScript SDK</h3><p>Independent implementation with envelope creation, signing, verification, JCS canon. 12 cross-language conformance tests.</p></div>
+      <div class="card"><span class="tag">phase 5–7</span><h3>MCP adapter · benchmarks · explorer</h3><p>Client/server middleware, two-server demo, large-graph benchmarks, normative spec.</p></div>
     </div>
   </section>
 
@@ -404,7 +405,7 @@
 </div></main>
 
 <footer><div class="wrap">
-  MCP Provenance Protocol · v0.1.0 · Apache-2.0 ·
+  MCP Provenance Protocol · v0.2.0 · Apache-2.0 ·
   <a href="https://github.com/nirbhontop/mcp-provenance-protocol">source on GitHub</a><br>
   An open protocol proposal. Numbers on this page are measured, dated, and reproducible; scope and
   limitations are stated beside them.

@@ -4,6 +4,8 @@ members = [
     "crates/mpp-core",
     "crates/mpp-crypto",
     "crates/mpp-envelope",
+    "crates/mpp-lineage",
+    "crates/mpp-verify",
     "benchmarks",
 ]
 

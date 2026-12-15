@@ -54,3 +54,45 @@ only by attribution; freshness timestamps are self-asserted until T2 anchoring e
 **Dependency note (minimal-deps principle):** core crypto is `blake3`, `sha2`,
 `ed25519-dalek`, `base64`; canonicalization is `serde_jcs`. One vetted crate per primitive;
 no framework pulled in. `serde_json` uses `preserve_order` so parse→serialize round-trips.
+
+## Phase 4 — lineage DAG + trust policy + verification engine
+
+**Delivered:** `mpp-lineage` (DAG reconstruction, edge verification, bounded processing,
+cycle/duplicate/gap/component detection), `mpp-verify` (trust policy engine with key
+enrollment/revocation/rotation, completeness evaluation, consistency detection, full
+multi-axis verdict computation), TypeScript SDK (`@mpp/sdk` — independent implementation
+with envelope creation, signing, verification, JCS canonicalization).
+
+**Test count:** 61 Rust tests + 12 TypeScript conformance tests = 73 total.
+
+**What works end to end:**
+- Multi-parent provenance DAG reconstruction from arbitrary envelope sets.
+- Cryptographic parent-edge verification (digest binding).
+- Gap node creation for missing parents (never silent).
+- Cycle, duplicate, and disconnected component detection.
+- Configurable resource bounds (nodes, edges, depth, fan-in).
+- Trust policy with key enrollment, revocation, rotation.
+- T0/T1/T2 trust tier assignment based on policy + graph completeness.
+- Per-node and whole-graph verdicts with all six axes evaluated.
+- Completeness score reflecting gap proportion.
+- Cross-language interoperability: Rust-generated signatures verify in TypeScript.
+- Shared conformance vector verified by both implementations.
+- 16-class adversarial test suite.
+
+**Not yet implemented:**
+- **MCP integration middleware** — no client/server adapters or transport-level integration.
+- **MCP server demonstration** — no working two-server + verifier demo.
+- **SCITT anchoring** — `anchor` still carried opaquely.
+- **`.well-known/mcp.json` key discovery** — verification takes explicit keys.
+- **Field-level edge verification** — modeled, unexercised.
+- **Property-based / fuzz testing** — not yet; adversarial suite is manual.
+- **Benchmarks for large graphs** — existing bench measures single-envelope crypto; DAG
+  benchmarks not yet written.
+- **TypeScript DAG/trust engine** — TS SDK covers envelope+crypto; graph reconstruction
+  and trust evaluation are Rust-only for now.
+- **Algorithm agility** — post-quantum slots still reserved-only.
+
+**Known residual risks:** transformation correctness and source truthfulness remain out of
+scope by design. A lying omitter at the origin can produce a consistent-looking graph;
+SCITT anchoring (not yet integrated) is the designed mitigation. Consistency detection
+relies on seeing all envelopes; a verifier with partial visibility may not detect conflicts.

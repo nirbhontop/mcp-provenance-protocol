@@ -1,0 +1,19 @@
+[package]
+name = "mpp-verify"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+description = "MPP verification engine: trust policy, completeness evaluation, full multi-axis verdict."
+
+[dependencies]
+mpp-core = { path = "../mpp-core" }
+mpp-crypto = { path = "../mpp-crypto" }
+mpp-envelope = { path = "../mpp-envelope" }
+mpp-lineage = { path = "../mpp-lineage" }
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+mpp-crypto = { path = "../mpp-crypto" }

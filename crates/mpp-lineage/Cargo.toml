@@ -1,0 +1,18 @@
+[package]
+name = "mpp-lineage"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+description = "MPP lineage DAG: multi-parent provenance graph reconstruction, edge verification, bounded processing."
+
+[dependencies]
+mpp-core = { path = "../mpp-core" }
+mpp-crypto = { path = "../mpp-crypto" }
+mpp-envelope = { path = "../mpp-envelope" }
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+mpp-crypto = { path = "../mpp-crypto" }

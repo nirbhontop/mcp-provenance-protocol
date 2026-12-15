@@ -302,6 +302,29 @@ dependencies = [
 ]
 
 [[package]]
+name = "mpp-lineage"
+version = "0.1.0"
+dependencies = [
+ "mpp-core",
+ "mpp-crypto",
+ "mpp-envelope",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "mpp-verify"
+version = "0.1.0"
+dependencies = [
+ "mpp-core",
+ "mpp-crypto",
+ "mpp-envelope",
+ "mpp-lineage",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "pkcs8"
 version = "0.10.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"

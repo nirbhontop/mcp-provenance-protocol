@@ -118,7 +118,7 @@ fn generate_derived_vector(out: &str) {
 
 fn generate_multi_parent_vector(out: &str) {
     let seeds: Vec<[u8; 32]> = (0..3u8).map(|i| [i; 32]).collect();
-    let keys: Vec<SigningKey> = seeds.iter().map(|s| SigningKey::from_seed(s)).collect();
+    let keys: Vec<SigningKey> = seeds.iter().map(SigningKey::from_seed).collect();
 
     // Two independent origins
     let content_1 = json!({"source": "github", "issue": 42});
@@ -172,7 +172,7 @@ fn generate_multi_parent_vector(out: &str) {
 
     let vector = json!({
         "description": "Multi-parent: env_3 derives from env_1 (github) + env_2 (jira), three signers",
-        "seeds_hex": seeds.iter().map(|s| hex::encode(s)).collect::<Vec<_>>(),
+        "seeds_hex": seeds.iter().map(hex::encode).collect::<Vec<_>>(),
         "kids": keys.iter().map(|k| k.kid()).collect::<Vec<_>>(),
         "contents": [&content_1, &content_2, &content_3],
         "envelopes": [
@@ -192,7 +192,7 @@ fn generate_multi_parent_vector(out: &str) {
 fn generate_cross_signer_graph(out: &str) {
     // 5-node graph, 5 different signers (the README example)
     let seeds: Vec<[u8; 32]> = (0..5u8).map(|i| [i; 32]).collect();
-    let keys: Vec<SigningKey> = seeds.iter().map(|s| SigningKey::from_seed(s)).collect();
+    let keys: Vec<SigningKey> = seeds.iter().map(SigningKey::from_seed).collect();
 
     let content_a = json!({"node": "A", "data": "github issue #42"});
     let content_b = json!({"node": "B", "data": "classified priority"});
@@ -306,7 +306,7 @@ fn generate_cross_signer_graph(out: &str) {
 
     let vector = json!({
         "description": "5-node cross-signer DAG: A(origin)→B(classify), C(origin)→D(merge←A), B+D→E(summarize)",
-        "seeds_hex": seeds.iter().map(|s| hex::encode(s)).collect::<Vec<_>>(),
+        "seeds_hex": seeds.iter().map(hex::encode).collect::<Vec<_>>(),
         "kids": keys.iter().map(|k| k.kid()).collect::<Vec<_>>(),
         "contents": {
             "A": content_a, "B": content_b, "C": content_c, "D": content_d, "E": content_e
@@ -391,7 +391,7 @@ fn generate_canonicalization_vectors(out: &str) {
         ("unicode", json!({"café": "naïve", "日本語": "テスト"})),
         (
             "numbers",
-            json!({"zero": 0, "neg_zero": 0.0, "pi": 3.141592653589793, "large": 1e20}),
+            json!({"zero": 0, "neg_zero": 0.0, "pi": std::f64::consts::PI, "large": 1e20}),
         ),
         (
             "escapes",

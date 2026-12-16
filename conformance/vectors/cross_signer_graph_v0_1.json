@@ -1,0 +1,182 @@
+{
+  "description": "5-node cross-signer DAG: A(origin)→B(classify), C(origin)→D(merge←A), B+D→E(summarize)",
+  "seeds_hex": [
+    "0000000000000000000000000000000000000000000000000000000000000000",
+    "0101010101010101010101010101010101010101010101010101010101010101",
+    "0202020202020202020202020202020202020202020202020202020202020202",
+    "0303030303030303030303030303030303030303030303030303030303030303",
+    "0404040404040404040404040404040404040404040404040404040404040404"
+  ],
+  "kids": [
+    "9ZP03Nu8GrXPAUkbKNxHOKBzxPX83SShgFkRNK-f2lw",
+    "UDDReOZl1ipXAfp9wYsm13sDBMK5og--QWdBjzuf6o4",
+    "aVBtapLd11SUVKIMGJfPzOEDuN0sXcmzJQNVT-_sKEU",
+    "nRIE2VmKdMjL1JD7tbV7fXVgXxmv0GKnMFWRUJMTf9Q",
+    "d8Me3uJ82jhdsCstWyVMr3_I2ueeTYG5agM1-2r1_bY"
+  ],
+  "contents": {
+    "A": {
+      "node": "A",
+      "data": "github issue #42"
+    },
+    "B": {
+      "node": "B",
+      "data": "classified priority"
+    },
+    "C": {
+      "node": "C",
+      "data": "jira ticket PROJ-99"
+    },
+    "D": {
+      "node": "D",
+      "data": "merged report from A+C"
+    },
+    "E": {
+      "node": "E",
+      "data": "final summary from B+D"
+    }
+  },
+  "envelopes": {
+    "A": {
+      "mpp": "0.1",
+      "pid": "mpp:obj:a6050a7070817343254603b8d6990e892b6136b7740845287229e7bd9e995a3a",
+      "object": {
+        "content": {
+          "digest": "blake3:a6050a7070817343254603b8d6990e892b6136b7740845287229e7bd9e995a3a",
+          "canon": "jcs"
+        },
+        "media_type": "application/json",
+        "size": 38
+      },
+      "source": {
+        "origin_id": "github",
+        "source_version": "v1",
+        "observed_at": "2026-12-13T10:00:00Z"
+      },
+      "sig": {
+        "alg": "EdDSA",
+        "kid": "9ZP03Nu8GrXPAUkbKNxHOKBzxPX83SShgFkRNK-f2lw",
+        "jws": "eyJhbGciOiJFZERTQSIsImtpZCI6IjlaUDAzTnU4R3JYUEFVa2JLTnhIT0tCenhQWDgzU1NoZ0ZrUk5LLWYybHcifQ..c8wotrp8NH2D3m2gULkn9BlnI-20uCRDHo7kqcZyLAxzU8PsBF-pPH8aEpFkzF4mwUo43L2DOrNBga72oMMLDg"
+      }
+    },
+    "B": {
+      "mpp": "0.1",
+      "pid": "mpp:obj:d316170fb9abd350a2e7c46eaaf9d33b8a1c0d528f5a517be9753bc4b5e77ad5",
+      "object": {
+        "content": {
+          "digest": "blake3:d316170fb9abd350a2e7c46eaaf9d33b8a1c0d528f5a517be9753bc4b5e77ad5",
+          "canon": "jcs"
+        },
+        "media_type": "application/json",
+        "size": 41
+      },
+      "transform": {
+        "descriptor": "classify",
+        "actor": "mpp:agent:UDDReOZl1ipXAfp9wYsm13sDBMK5og--QWdBjzuf6o4",
+        "performed_at": "2026-12-13T10:01:00Z",
+        "parents": [
+          {
+            "pid": "mpp:obj:a6050a7070817343254603b8d6990e892b6136b7740845287229e7bd9e995a3a",
+            "content_digest": "blake3:a6050a7070817343254603b8d6990e892b6136b7740845287229e7bd9e995a3a",
+            "relation": "wasDerivedFrom"
+          }
+        ]
+      },
+      "sig": {
+        "alg": "EdDSA",
+        "kid": "UDDReOZl1ipXAfp9wYsm13sDBMK5og--QWdBjzuf6o4",
+        "jws": "eyJhbGciOiJFZERTQSIsImtpZCI6IlVERFJlT1psMWlwWEFmcDl3WXNtMTNzREJNSzVvZy0tUVdkQmp6dWY2bzQifQ..5WuqAIgfTICv0ilrVStMTg3uqy2Kg_BPtS-tzQ1XX9mehF6u7PMvFcPWzI_32mY6vGAuot8dKuYArJrlZnrABg"
+      }
+    },
+    "C": {
+      "mpp": "0.1",
+      "pid": "mpp:obj:f7fab7ca43cc107802e72eedbcaed643fc599835dc57020a6436c507c4a1d361",
+      "object": {
+        "content": {
+          "digest": "blake3:f7fab7ca43cc107802e72eedbcaed643fc599835dc57020a6436c507c4a1d361",
+          "canon": "jcs"
+        },
+        "media_type": "application/json",
+        "size": 41
+      },
+      "source": {
+        "origin_id": "jira",
+        "source_version": "v3",
+        "observed_at": "2026-12-13T10:00:30Z"
+      },
+      "sig": {
+        "alg": "EdDSA",
+        "kid": "aVBtapLd11SUVKIMGJfPzOEDuN0sXcmzJQNVT-_sKEU",
+        "jws": "eyJhbGciOiJFZERTQSIsImtpZCI6ImFWQnRhcExkMTFTVVZLSU1HSmZQek9FRHVOMHNYY216SlFOVlQtX3NLRVUifQ..5Ro7w1fkwsZY9hJxYMFcQBIhi0DIoBWYu9YWrzXkR_2gqMrI91JP9SCQkjizrGSDxmlYLFl0lWNocQKN5VGHBw"
+      }
+    },
+    "D": {
+      "mpp": "0.1",
+      "pid": "mpp:obj:60a22ec012bf3223614ea4a1b2c63e06faddbedfdfea0681c6b562153dc597e2",
+      "object": {
+        "content": {
+          "digest": "blake3:60a22ec012bf3223614ea4a1b2c63e06faddbedfdfea0681c6b562153dc597e2",
+          "canon": "jcs"
+        },
+        "media_type": "application/json",
+        "size": 44
+      },
+      "transform": {
+        "descriptor": "merge",
+        "actor": "mpp:agent:nRIE2VmKdMjL1JD7tbV7fXVgXxmv0GKnMFWRUJMTf9Q",
+        "performed_at": "2026-12-13T10:02:00Z",
+        "parents": [
+          {
+            "pid": "mpp:obj:a6050a7070817343254603b8d6990e892b6136b7740845287229e7bd9e995a3a",
+            "content_digest": "blake3:a6050a7070817343254603b8d6990e892b6136b7740845287229e7bd9e995a3a",
+            "relation": "wasDerivedFrom"
+          },
+          {
+            "pid": "mpp:obj:f7fab7ca43cc107802e72eedbcaed643fc599835dc57020a6436c507c4a1d361",
+            "content_digest": "blake3:f7fab7ca43cc107802e72eedbcaed643fc599835dc57020a6436c507c4a1d361",
+            "relation": "wasDerivedFrom"
+          }
+        ]
+      },
+      "sig": {
+        "alg": "EdDSA",
+        "kid": "nRIE2VmKdMjL1JD7tbV7fXVgXxmv0GKnMFWRUJMTf9Q",
+        "jws": "eyJhbGciOiJFZERTQSIsImtpZCI6Im5SSUUyVm1LZE1qTDFKRDd0YlY3ZlhWZ1h4bXYwR0tuTUZXUlVKTVRmOVEifQ..UO5E2L13mRJ0a-TiSOR11pt-jMZqrPXHwl94BWj31HiZu8rr-BaDpA-k6VtOahptGTc2jshYq33vblFqC7SqAA"
+      }
+    },
+    "E": {
+      "mpp": "0.1",
+      "pid": "mpp:obj:8ec3f8c8a34519ea908a0b52bc25e5511c4d344a94c23ba5ffc9c258ac147103",
+      "object": {
+        "content": {
+          "digest": "blake3:8ec3f8c8a34519ea908a0b52bc25e5511c4d344a94c23ba5ffc9c258ac147103",
+          "canon": "jcs"
+        },
+        "media_type": "application/json",
+        "size": 44
+      },
+      "transform": {
+        "descriptor": "summarize",
+        "actor": "mpp:agent:d8Me3uJ82jhdsCstWyVMr3_I2ueeTYG5agM1-2r1_bY",
+        "performed_at": "2026-12-13T10:03:00Z",
+        "parents": [
+          {
+            "pid": "mpp:obj:d316170fb9abd350a2e7c46eaaf9d33b8a1c0d528f5a517be9753bc4b5e77ad5",
+            "content_digest": "blake3:d316170fb9abd350a2e7c46eaaf9d33b8a1c0d528f5a517be9753bc4b5e77ad5",
+            "relation": "wasDerivedFrom"
+          },
+          {
+            "pid": "mpp:obj:60a22ec012bf3223614ea4a1b2c63e06faddbedfdfea0681c6b562153dc597e2",
+            "content_digest": "blake3:60a22ec012bf3223614ea4a1b2c63e06faddbedfdfea0681c6b562153dc597e2",
+            "relation": "wasDerivedFrom"
+          }
+        ]
+      },
+      "sig": {
+        "alg": "EdDSA",
+        "kid": "d8Me3uJ82jhdsCstWyVMr3_I2ueeTYG5agM1-2r1_bY",
+        "jws": "eyJhbGciOiJFZERTQSIsImtpZCI6ImQ4TWUzdUo4MmpoZHNDc3RXeVZNcjNfSTJ1ZWVUWUc1YWdNMS0ycjFfYlkifQ..POMGFtTi5_3tiTp36LBqIdp-JDYkQXXaBR4sNtnDZZyG8LamZKxXKWMvte7mcl3R9-Pi8GZoKI0Px6Wq4yqgBg"
+      }
+    }
+  }
+}

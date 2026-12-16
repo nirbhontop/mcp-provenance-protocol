@@ -1,0 +1,69 @@
+{
+  "description": "JCS canonicalization edge cases with BLAKE3 digests",
+  "cases": {
+    "bool_values": {
+      "input": {
+        "t": true,
+        "f": false
+      },
+      "jcs_utf8": "{\"f\":false,\"t\":true}",
+      "blake3": "blake3:0096b3fabb45fa8a5d48665b4937a9cb0060c38599886a6dbb8eaf5b0bd97b3b"
+    },
+    "empty_array": {
+      "input": [],
+      "jcs_utf8": "[]",
+      "blake3": "blake3:d53d18c23212ea7b6300594bb89bce60218f6eff2b9d628b8cc42d3e79bbd5ab"
+    },
+    "empty_object": {
+      "input": {},
+      "jcs_utf8": "{}",
+      "blake3": "blake3:6e46dd10defc9b56c29a6ec56b508c21f54c08192194e4df25bf36f0c9c3c279"
+    },
+    "escapes": {
+      "input": {
+        "tab": "\t",
+        "newline": "\n",
+        "quote": "\"",
+        "backslash": "\\"
+      },
+      "jcs_utf8": "{\"backslash\":\"\\\\\",\"newline\":\"\\n\",\"quote\":\"\\\"\",\"tab\":\"\\t\"}",
+      "blake3": "blake3:4d217c555ff0365e6966b9b9de6397fb9220e730581c205bc985b6aa85950454"
+    },
+    "nested": {
+      "input": {
+        "z": 1,
+        "a": {
+          "c": 3,
+          "b": 2
+        }
+      },
+      "jcs_utf8": "{\"a\":{\"b\":2,\"c\":3},\"z\":1}",
+      "blake3": "blake3:4d1d9a4ddabedc13d4dd93ffa8a9384dd23ecea34c4de72f91ee82e7abfdab1c"
+    },
+    "null_value": {
+      "input": {
+        "key": null
+      },
+      "jcs_utf8": "{\"key\":null}",
+      "blake3": "blake3:36dbc17e76df80834fb59988ba19e24d1e790beb2eb655364913da1e6f3e59fd"
+    },
+    "numbers": {
+      "input": {
+        "zero": 0,
+        "neg_zero": 0.0,
+        "pi": 3.141592653589793,
+        "large": 1e+20
+      },
+      "jcs_utf8": "{\"large\":100000000000000000000,\"neg_zero\":0,\"pi\":3.141592653589793,\"zero\":0}",
+      "blake3": "blake3:6ef6cfe0cc7286535e968a5f047f3773e12a5d39cc47a148498bc99b14f34439"
+    },
+    "unicode": {
+      "input": {
+        "café": "naïve",
+        "日本語": "テスト"
+      },
+      "jcs_utf8": "{\"café\":\"naïve\",\"日本語\":\"テスト\"}",
+      "blake3": "blake3:d4b0f246714acae1153284be7235928fb0c12b147ea28cc72f06cc20ad1fc057"
+    }
+  }
+}

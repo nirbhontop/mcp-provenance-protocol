@@ -1,0 +1,67 @@
+{
+  "description": "Single-parent derived envelope: B derives from A, different signers",
+  "seed_a_hex": "0000000000000000000000000000000000000000000000000000000000000000",
+  "seed_b_hex": "0101010101010101010101010101010101010101010101010101010101010101",
+  "kid_a": "9ZP03Nu8GrXPAUkbKNxHOKBzxPX83SShgFkRNK-f2lw",
+  "kid_b": "UDDReOZl1ipXAfp9wYsm13sDBMK5og--QWdBjzuf6o4",
+  "content_a": {
+    "source": "data-from-A",
+    "value": 100
+  },
+  "content_b": {
+    "derived": true,
+    "from": "data-from-A",
+    "result": "classified"
+  },
+  "envelope_a": {
+    "mpp": "0.1",
+    "pid": "mpp:obj:1534b79c8e3cef4066d274bce23c010d898046d4c73f1c1e23655bb3f37a3831",
+    "object": {
+      "content": {
+        "digest": "blake3:1534b79c8e3cef4066d274bce23c010d898046d4c73f1c1e23655bb3f37a3831",
+        "canon": "jcs"
+      },
+      "media_type": "application/json",
+      "size": 36
+    },
+    "source": {
+      "origin_id": "server-a/data/1",
+      "source_version": "v1",
+      "observed_at": "2026-12-13T10:00:00Z"
+    },
+    "sig": {
+      "alg": "EdDSA",
+      "kid": "9ZP03Nu8GrXPAUkbKNxHOKBzxPX83SShgFkRNK-f2lw",
+      "jws": "eyJhbGciOiJFZERTQSIsImtpZCI6IjlaUDAzTnU4R3JYUEFVa2JLTnhIT0tCenhQWDgzU1NoZ0ZrUk5LLWYybHcifQ..MXmpVBv9NAZvzX4sr8f0e6vnL3i-cfbJgP3HR0i-YqBeyR3aDa8F0Sk_7OtCyznqJ3VOoCLQ7ducfwUljArkDw"
+    }
+  },
+  "envelope_b": {
+    "mpp": "0.1",
+    "pid": "mpp:obj:ca2262776b41248c77f221913f00321485d6647504ecad2a22f336ef6fca52cb",
+    "object": {
+      "content": {
+        "digest": "blake3:ca2262776b41248c77f221913f00321485d6647504ecad2a22f336ef6fca52cb",
+        "canon": "jcs"
+      },
+      "media_type": "application/json",
+      "size": 59
+    },
+    "transform": {
+      "descriptor": "classify",
+      "actor": "mpp:agent:UDDReOZl1ipXAfp9wYsm13sDBMK5og--QWdBjzuf6o4",
+      "performed_at": "2026-12-13T10:01:00Z",
+      "parents": [
+        {
+          "pid": "mpp:obj:1534b79c8e3cef4066d274bce23c010d898046d4c73f1c1e23655bb3f37a3831",
+          "content_digest": "blake3:1534b79c8e3cef4066d274bce23c010d898046d4c73f1c1e23655bb3f37a3831",
+          "relation": "wasDerivedFrom"
+        }
+      ]
+    },
+    "sig": {
+      "alg": "EdDSA",
+      "kid": "UDDReOZl1ipXAfp9wYsm13sDBMK5og--QWdBjzuf6o4",
+      "jws": "eyJhbGciOiJFZERTQSIsImtpZCI6IlVERFJlT1psMWlwWEFmcDl3WXNtMTNzREJNSzVvZy0tUVdkQmp6dWY2bzQifQ..6CCrT0P6Gv87dXQ3XCVgL1bacDUjxQGAyA4fbN0Wxu5TtQa4z-6AxyOUcEr1SVIV7vWB9HtYGQFlATKIGFdQBQ"
+    }
+  }
+}

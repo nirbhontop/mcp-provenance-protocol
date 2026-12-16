@@ -1,125 +1,93 @@
 # MCP Provenance Protocol (MPP)
 
-> An original, open-source protocol proposal for **verifiable data lineage across
-> independent Model Context Protocol (MCP) servers and AI-agent workflows.**
+> Signed, content-addressed, multi-parent data lineage across independent MCP servers.
 
-**🌐 Website: https://nirbhontop.github.io/mcp-provenance-protocol/** — abstract, the
-prior-art gap, working principle, measured readings, architecture, and references.
+**Website:** https://nirbhontop.github.io/mcp-provenance-protocol/
 
-> **Status: Phases 1–4 complete.** Research, design, crypto+envelope core, **lineage DAG
-> engine, trust-policy engine, completeness verification, TypeScript SDK, and adversarial
-> test suite** are all implemented and tested. **73 passing tests** (61 Rust + 12 TypeScript)
-> across 5 Rust crates and an independent TypeScript SDK, with **cross-language conformance
-> verified** (Rust signatures verify in TypeScript, identical digests and JCS output).
-> See [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md) for the honest ledger.
+**Status:** 80 passing tests (68 Rust + 12 TypeScript), 6 Rust crates + independent TypeScript SDK, shared conformance vectors, CI on every push. See [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md) for the honest ledger and [`research/WHY_MPP.md`](research/WHY_MPP.md) for the adversarial protocol necessity analysis.
 
-MPP is **not** another MCP server, AI wrapper, observability dashboard, logging system, or
-generic crypto-verification tool. It occupies a specific, evidenced gap: a **signed,
-content-addressed, MCP-native provenance envelope** that expresses **multi-parent data
-derivation across independently operated servers**, lets a **third party reconstruct the
-multi-hop lineage DAG**, represents **missing/partial lineage as first-class**, and applies
-an **explicit multi-axis trust policy** — while deliberately **never equating authenticity
-with truthfulness**.
+## What MPP is
 
-## The problem (in one picture)
+A **composition protocol** — Ed25519, JCS, BLAKE3, JWS, and W3C PROV vocabulary, specified for MCP data lineage. It invents no cryptographic primitives. The contribution is pinning the specific decisions needed for cross-implementation interoperability: content-addressed envelopes, multi-parent DAG semantics, explicit completeness, and trust tier separation.
+
+## The problem
 
 ```
-GitHub Issue ──▶ Issue Parser ──▶ Structured Issue Data ──┬─▶ Priority Classifier ──┐
-                                                          │                         ▼
-                                                          └──────────────▶ Final Assessment ──▶ Agent Response
+GitHub Issue ──▶ Classifier ──▶ Priority ──┬─▶ Merger ──┐
+                                           │            ▼
+Jira Ticket ───────────────────────────────┘    Final Report ──▶ Agent
 ```
-Logging records that these calls *happened*. It does **not** preserve verifiable lineage of
-the *information* — that the Final Assessment is the unaltered derivative of **both** the
-original issue **and** the classification, signed by whoever produced each step, checkable
-by someone who ran none of it. That is what MPP preserves.
 
-## What's implemented
+Logging records that these calls *happened*. It does **not** preserve verifiable lineage of the *information* — that the Final Report is the unaltered derivative of **both** the original issue **and** the Jira ticket, signed by whoever produced each step, checkable by someone who ran none of it. That is what MPP preserves.
 
-### Rust crates (5)
+## Implementation
 
-| Crate | Description | Tests |
+| Crate | Tests | What it does |
 |---|---|---|
-| `mpp-core` | Digests, ids, PROV relations, multi-axis verdict types | 3 |
-| `mpp-crypto` | BLAKE3/SHA-256, Ed25519 detached JWS, RFC 7638 key ids | 8 |
-| `mpp-envelope` | Schema, JCS canonicalization, bounded parsing, sign/verify | 9 |
-| `mpp-lineage` | **DAG reconstruction, edge verification, cycle/gap/component detection, bounded processing** | 32 |
-| `mpp-verify` | **Trust policy (enroll/revoke/rotate), completeness, consistency, full 6-axis verdict** | 9 |
-
-### TypeScript SDK (`ts-sdk/`)
-
-Independent implementation (no Rust FFI) using `@noble/ed25519` and `@noble/hashes`:
-- Envelope creation, signing, verification
-- JCS canonicalization (RFC 8785)
-- BLAKE3 / SHA-256 content digests
-- **12 cross-language conformance tests** — shared vector, identical outputs
+| `mpp-core` | 3 | Digests, identifiers, PROV relations, trust tiers, 6-axis verdict |
+| `mpp-crypto` | 8 | BLAKE3/SHA-256, Ed25519 detached JWS, RFC 7638 key ids |
+| `mpp-envelope` | 16 | Schema, JCS canonicalization, bounded parsing, sign/verify, conformance vectors |
+| `mpp-lineage` | 32 | DAG reconstruction, edge verification, cycle/gap/component detection, 16 adversarial |
+| `mpp-verify` | 9 | Trust policy, completeness scoring, consistency detection, 6-axis verdict |
+| `ts-sdk` | 12 | Independent TypeScript implementation, cross-language conformance |
 
 ### Key capabilities
 
-- ✅ **Multi-parent DAG reconstruction** from arbitrary envelope sets
-- ✅ **Cryptographic parent-edge verification** (digest binding)
-- ✅ **Gap node creation** for missing parents (never silent)
-- ✅ **Cycle, duplicate, disconnected component detection**
-- ✅ **Configurable resource bounds** (nodes, edges, depth, fan-in)
-- ✅ **Trust policy engine** with key enrollment, revocation, rotation
-- ✅ **T0/T1/T2 trust tier assignment** based on policy + graph completeness
-- ✅ **Completeness scoring** reflecting gap proportion
-- ✅ **Consistency detection** for conflicting parentage claims
-- ✅ **Full 6-axis verdict** (integrity, authenticity, trust, freshness, completeness, consistency)
-- ✅ **16-class adversarial test suite**
-- ✅ **Cross-language interoperability** verified
-
-## What's here (read in this order)
-
-**Research (Phase 1):**
-1. [`research/PRIOR_ART.md`](research/PRIOR_ART.md) — every implementation/spec examined (MCP SEPs, IETF drafts, ~18 repos, 6 papers), with the action-receipt-vs-data-lineage distinction.
-2. [`research/RELATED_WORK.md`](research/RELATED_WORK.md) — PROV, IFC (FIDES/CaMeL), transparency logs, C2PA, OTel — what transfers and what doesn't.
-3. [`research/RESEARCH_GAP.md`](research/RESEARCH_GAP.md) — the gap decomposed into 8 checkable sub-gaps + explicit non-goals.
-4. [`research/NOVELTY_HYPOTHESES.md`](research/NOVELTY_HYPOTHESES.md) — every claim graded [1]–[5] against prior art, with a falsification plan.
-5. [`research/PROTOCOL_COMPARISON.md`](research/PROTOCOL_COMPARISON.md) — feature matrix + "why not just use PROV/OTel/MCP?".
-
-**Design (Phase 2):**
-6. [`docs/PROTOCOL_SEMANTICS.md`](docs/PROTOCOL_SEMANTICS.md) — the provenance envelope, lineage DAG, and multi-axis verdict.
-7. [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md) — the nine Critical Research Challenges as adversaries, with residual-risk ledger.
-8. [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — Rust crates, TS SDK/adapter, CLI, explorer, benchmarks.
-
-**Implementation analysis (Phase 4):**
-9. [`docs/implementation-gap-analysis.md`](docs/implementation-gap-analysis.md) — audit of what existed vs. what was needed.
-10. [`docs/verification-matrix.md`](docs/verification-matrix.md) — every guarantee mapped to implementation, tests, and limitations.
-11. [`docs/prior-art-and-differentiation.md`](docs/prior-art-and-differentiation.md) — honest comparison with W3C PROV, C2PA, SCITT, OTel.
-
-## The honest headline
-
-Every **primitive** MPP uses (Ed25519, JCS, content hashing, JWS, SCITT anchoring, PROV
-vocabulary) is reused and claimed as nobody's invention. The **differentiated contribution**
-is the *composition in the MCP data-flow domain*: signed, multi-parent, cross-operator,
-third-party-reconstructable data lineage with first-class partiality and an explicit trust
-policy. This is graded `[4] potentially differentiated` and will be confirmed or demoted by
-the benchmark — never asserted as "first of its kind" without the evidence in `research/`.
-
-## What MPP will never claim
-
-Transformation correctness · source truthfulness · flow prevention · identity issuance ·
-completeness against a lying omitter · anything requiring an LLM to verify. See
-`research/RESEARCH_GAP.md` §4 and `docs/THREAT_MODEL.md` §11.
+- Multi-parent DAG reconstruction from arbitrary envelope sets
+- Cryptographic parent-edge verification (content digest binding)
+- Gap node creation for missing parents (never silent)
+- Cycle, duplicate, disconnected component detection
+- Configurable resource bounds (nodes, edges, depth, fan-in)
+- Trust policy engine with key enrollment, revocation, rotation
+- T0/T1/T2 trust tier assignment based on policy + graph completeness
+- Completeness scoring reflecting gap proportion
+- Consistency detection for conflicting parentage claims
+- Full 6-axis verdict (integrity, authenticity, trust, freshness, completeness, consistency)
+- 16-class adversarial test suite
+- 6 shared conformance vector files consumed by both Rust and TypeScript
+- `#![forbid(unsafe_code)]` on every crate
 
 ## Quick start
 
 ```bash
-# Run all Rust tests (61 tests)
+# Generate shared conformance vectors
+cargo run -p mpp-conformance
+
+# Run all 68 Rust tests
 cargo test
 
-# Run TypeScript conformance tests (12 tests)
+# Run 12 TypeScript conformance tests
 cd ts-sdk && npm install && npm test
+
+# Run the measurement workbench
+cargo run -p mpp-bench --release
 ```
 
-## What's next (Phases 5–7)
+## Documentation
+
+| Document | What it covers |
+|---|---|
+| [`research/WHY_MPP.md`](research/WHY_MPP.md) | Adversarial analysis: should MPP exist? Attempts to replace it with existing standards. |
+| [`research/IMPLEMENTATION_GAP_ANALYSIS.md`](research/IMPLEMENTATION_GAP_ANALYSIS.md) | Brutally honest audit of every feature's implementation status. |
+| [`docs/PROTOCOL_SEMANTICS.md`](docs/PROTOCOL_SEMANTICS.md) | The provenance envelope, lineage DAG, and multi-axis verdict. |
+| [`docs/THREAT_MODEL.md`](docs/THREAT_MODEL.md) | Nine critical research challenges as adversaries, with residual-risk ledger. |
+| [`docs/prior-art-and-differentiation.md`](docs/prior-art-and-differentiation.md) | Comparison with W3C PROV, C2PA, SCITT, OpenTelemetry. |
+| [`docs/LIMITATIONS.md`](docs/LIMITATIONS.md) | What is delivered, what is not, what remains honest. |
+
+## What MPP will never claim
+
+Transformation correctness. Source truthfulness. Flow prevention. Identity issuance. Completeness against a lying omitter. Anything requiring an LLM to verify.
+
+A signature over a lie is a valid signature over a lie. The verdict says who asserted what, not whether the assertion is true.
+
+## What's next
 
 - MCP integration middleware (client/server adapters)
 - Two-server + third-party verifier demonstration
 - SCITT anchoring integration
 - Large-graph benchmarks (10k+ nodes)
-- Normative specification with MUST/SHOULD/MAY
 - Property-based / fuzz testing
+- TypeScript DAG and trust evaluation
 
 ## License
 

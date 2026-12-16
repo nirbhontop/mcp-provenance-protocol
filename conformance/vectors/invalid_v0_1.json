@@ -1,0 +1,77 @@
+{
+  "description": "Invalid vectors for negative testing",
+  "valid_envelope": {
+    "mpp": "0.1",
+    "pid": "mpp:obj:2e97e5f2d2d2aaa1d17eba1ac69024a85030b9af5fc82b1e019f9bf9cd7ba65f",
+    "object": {
+      "content": {
+        "digest": "blake3:2e97e5f2d2d2aaa1d17eba1ac69024a85030b9af5fc82b1e019f9bf9cd7ba65f",
+        "canon": "jcs"
+      },
+      "media_type": "application/json",
+      "size": 14
+    },
+    "source": {
+      "origin_id": "test",
+      "source_version": "v1",
+      "observed_at": "2026-12-13T10:00:00Z"
+    },
+    "sig": {
+      "alg": "EdDSA",
+      "kid": "9ZP03Nu8GrXPAUkbKNxHOKBzxPX83SShgFkRNK-f2lw",
+      "jws": "eyJhbGciOiJFZERTQSIsImtpZCI6IjlaUDAzTnU4R3JYUEFVa2JLTnhIT0tCenhQWDgzU1NoZ0ZrUk5LLWYybHcifQ..HG5RQXcbs-hrDglsS_G3GwdcHLoKQOnt6CdweE3HNyj6yn4qkbZcKwcN7gHVB05ApszLhpJRMxZNbS9wR-SOBQ"
+    }
+  },
+  "valid_content": {
+    "valid": true
+  },
+  "tampered_content": {
+    "valid": false
+  },
+  "invalid_signature_envelope": {
+    "mpp": "0.1",
+    "pid": "mpp:obj:2e97e5f2d2d2aaa1d17eba1ac69024a85030b9af5fc82b1e019f9bf9cd7ba65f",
+    "object": {
+      "content": {
+        "digest": "blake3:2e97e5f2d2d2aaa1d17eba1ac69024a85030b9af5fc82b1e019f9bf9cd7ba65f",
+        "canon": "jcs"
+      },
+      "media_type": "application/json",
+      "size": 14
+    },
+    "source": {
+      "origin_id": "test",
+      "source_version": "v1",
+      "observed_at": "2026-12-13T10:00:00Z"
+    },
+    "sig": {
+      "alg": "EdDSA",
+      "kid": "9ZP03Nu8GrXPAUkbKNxHOKBzxPX83SShgFkRNK-f2lw",
+      "jws": "eyJhbGciOiJFZERTQSIsImtpZCI6IjlaUDAzTnU4R3JYUEFVa2JLTnhIT0tCenhQWDgzU1NoZ0ZrUk5LLWYybHcifQ..HG5RQXcbs-hrDglsS_G3GwdcHLoKQOnt6CdweE3HNyj6yn4qkbZcKwcN7gHVB05ApszLhpJRMxZNbS9wR-SOBA"
+    }
+  },
+  "wrong_kid_envelope": {
+    "mpp": "0.1",
+    "pid": "mpp:obj:2e97e5f2d2d2aaa1d17eba1ac69024a85030b9af5fc82b1e019f9bf9cd7ba65f",
+    "object": {
+      "content": {
+        "digest": "blake3:2e97e5f2d2d2aaa1d17eba1ac69024a85030b9af5fc82b1e019f9bf9cd7ba65f",
+        "canon": "jcs"
+      },
+      "media_type": "application/json",
+      "size": 14
+    },
+    "source": {
+      "origin_id": "test",
+      "source_version": "v1",
+      "observed_at": "2026-12-13T10:00:00Z"
+    },
+    "sig": {
+      "alg": "EdDSA",
+      "kid": "pHx9zDmmHrC5VAlWfL8eFLKpeF_PoUq5RGuFyH860cY",
+      "jws": "eyJhbGciOiJFZERTQSIsImtpZCI6IjlaUDAzTnU4R3JYUEFVa2JLTnhIT0tCenhQWDgzU1NoZ0ZrUk5LLWYybHcifQ..HG5RQXcbs-hrDglsS_G3GwdcHLoKQOnt6CdweE3HNyj6yn4qkbZcKwcN7gHVB05ApszLhpJRMxZNbS9wR-SOBQ"
+    }
+  },
+  "kid": "9ZP03Nu8GrXPAUkbKNxHOKBzxPX83SShgFkRNK-f2lw",
+  "seed_hex": "0000000000000000000000000000000000000000000000000000000000000000"
+}

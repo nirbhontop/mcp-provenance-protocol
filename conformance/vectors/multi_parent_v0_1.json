@@ -1,0 +1,108 @@
+{
+  "description": "Multi-parent: env_3 derives from env_1 (github) + env_2 (jira), three signers",
+  "seeds_hex": [
+    "0000000000000000000000000000000000000000000000000000000000000000",
+    "0101010101010101010101010101010101010101010101010101010101010101",
+    "0202020202020202020202020202020202020202020202020202020202020202"
+  ],
+  "kids": [
+    "9ZP03Nu8GrXPAUkbKNxHOKBzxPX83SShgFkRNK-f2lw",
+    "UDDReOZl1ipXAfp9wYsm13sDBMK5og--QWdBjzuf6o4",
+    "aVBtapLd11SUVKIMGJfPzOEDuN0sXcmzJQNVT-_sKEU"
+  ],
+  "contents": [
+    {
+      "source": "github",
+      "issue": 42
+    },
+    {
+      "source": "jira",
+      "ticket": "PROJ-99"
+    },
+    {
+      "merged": true,
+      "from_github": 42,
+      "from_jira": "PROJ-99"
+    }
+  ],
+  "envelopes": [
+    {
+      "mpp": "0.1",
+      "pid": "mpp:obj:d3c57aab03139b7f17dc88342d6ad79e7522cdd2c47d32788143dfd88f932fc1",
+      "object": {
+        "content": {
+          "digest": "blake3:d3c57aab03139b7f17dc88342d6ad79e7522cdd2c47d32788143dfd88f932fc1",
+          "canon": "jcs"
+        },
+        "media_type": "application/json",
+        "size": 30
+      },
+      "source": {
+        "origin_id": "github.com/issue/42",
+        "source_version": "v1",
+        "observed_at": "2026-12-13T10:00:00Z"
+      },
+      "sig": {
+        "alg": "EdDSA",
+        "kid": "9ZP03Nu8GrXPAUkbKNxHOKBzxPX83SShgFkRNK-f2lw",
+        "jws": "eyJhbGciOiJFZERTQSIsImtpZCI6IjlaUDAzTnU4R3JYUEFVa2JLTnhIT0tCenhQWDgzU1NoZ0ZrUk5LLWYybHcifQ..I-dGkTfVPUwBDUc0CJkRCMV9ZQELs7FhUlQ27URVB34gb6paEdoAZNnS6OHnVrpWY_FMAR3UOUi02RKPmZrpBA"
+      }
+    },
+    {
+      "mpp": "0.1",
+      "pid": "mpp:obj:81c8f213181f9318777c4956f1fa13dd52ec1ad054a372ffe6a0372ce2043c83",
+      "object": {
+        "content": {
+          "digest": "blake3:81c8f213181f9318777c4956f1fa13dd52ec1ad054a372ffe6a0372ce2043c83",
+          "canon": "jcs"
+        },
+        "media_type": "application/json",
+        "size": 36
+      },
+      "source": {
+        "origin_id": "jira.example.com/PROJ-99",
+        "source_version": "v3",
+        "observed_at": "2026-12-13T10:00:30Z"
+      },
+      "sig": {
+        "alg": "EdDSA",
+        "kid": "UDDReOZl1ipXAfp9wYsm13sDBMK5og--QWdBjzuf6o4",
+        "jws": "eyJhbGciOiJFZERTQSIsImtpZCI6IlVERFJlT1psMWlwWEFmcDl3WXNtMTNzREJNSzVvZy0tUVdkQmp6dWY2bzQifQ..MEb4sk4r0NNJk5E3hA2rQQoO_0eX9k_vCaLtXLNXOEcL1PS7ZKMP4v_ZvuFwAmcXVHDv07mxIKPnd0bSQ2piAw"
+      }
+    },
+    {
+      "mpp": "0.1",
+      "pid": "mpp:obj:01ec4ba58786089cf148a1d6495930072151ffee8eaf0f5cdc10f9290b204c8a",
+      "object": {
+        "content": {
+          "digest": "blake3:01ec4ba58786089cf148a1d6495930072151ffee8eaf0f5cdc10f9290b204c8a",
+          "canon": "jcs"
+        },
+        "media_type": "application/json",
+        "size": 54
+      },
+      "transform": {
+        "descriptor": "merge",
+        "actor": "mpp:agent:aVBtapLd11SUVKIMGJfPzOEDuN0sXcmzJQNVT-_sKEU",
+        "performed_at": "2026-12-13T10:02:00Z",
+        "parents": [
+          {
+            "pid": "mpp:obj:d3c57aab03139b7f17dc88342d6ad79e7522cdd2c47d32788143dfd88f932fc1",
+            "content_digest": "blake3:d3c57aab03139b7f17dc88342d6ad79e7522cdd2c47d32788143dfd88f932fc1",
+            "relation": "wasDerivedFrom"
+          },
+          {
+            "pid": "mpp:obj:81c8f213181f9318777c4956f1fa13dd52ec1ad054a372ffe6a0372ce2043c83",
+            "content_digest": "blake3:81c8f213181f9318777c4956f1fa13dd52ec1ad054a372ffe6a0372ce2043c83",
+            "relation": "wasDerivedFrom"
+          }
+        ]
+      },
+      "sig": {
+        "alg": "EdDSA",
+        "kid": "aVBtapLd11SUVKIMGJfPzOEDuN0sXcmzJQNVT-_sKEU",
+        "jws": "eyJhbGciOiJFZERTQSIsImtpZCI6ImFWQnRhcExkMTFTVVZLSU1HSmZQek9FRHVOMHNYY216SlFOVlQtX3NLRVUifQ.._q_b0Mqvqhr7gsQ_s4_P4XPqAmfy5dtxLm1ecf4FbjdfD7oMdDntq4KuWm_3MetVx5fAzQbSOz8zPtCDgHG5DQ"
+      }
+    }
+  ]
+}

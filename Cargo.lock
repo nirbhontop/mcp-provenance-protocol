@@ -269,6 +269,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "mpp-conformance"
+version = "0.1.0"
+dependencies = [
+ "hex",
+ "mpp-core",
+ "mpp-crypto",
+ "mpp-envelope",
+ "serde_json",
+]
+
+[[package]]
 name = "mpp-core"
 version = "0.1.0"
 dependencies = [
@@ -294,6 +305,7 @@ dependencies = [
 name = "mpp-envelope"
 version = "0.1.0"
 dependencies = [
+ "hex",
  "mpp-core",
  "mpp-crypto",
  "serde",

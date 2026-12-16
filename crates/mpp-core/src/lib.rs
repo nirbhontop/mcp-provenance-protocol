@@ -35,22 +35,17 @@ pub const META_KEY: &str = "dev.mpp.v0/provenance";
 
 /// Signature algorithm identifier carried in the JWS protected header (`alg`).
 ///
-/// Algorithm-agile from day one (see `NOVELTY_HYPOTHESES.md` H-A6). Only [`SigAlg::EdDSA`]
-/// is implemented in v0.1; post-quantum suites are reserved identifiers.
+/// v0.1 supports only Ed25519 (EdDSA). Post-quantum algorithms will be added as
+/// separate variants when interoperable implementations and test vectors exist.
+/// They are NOT reserved as enum variants — advertising unimplemented algorithms
+/// is misleading and allows deserialization of unsupported envelopes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub enum SigAlg {
-    /// Ed25519 (RFC 8032), the v0.1 default and only implemented suite.
+    /// Ed25519 (RFC 8032), the only implemented suite.
     EdDSA,
-    /// ML-DSA-65 (FIPS 204). Reserved; not implemented in v0.1.
-    #[serde(rename = "ML-DSA-65")]
-    MlDsa65,
-    /// SLH-DSA (FIPS 205). Reserved; not implemented in v0.1.
-    #[serde(rename = "SLH-DSA")]
-    SlhDsa,
 }
 
 impl SigAlg {
-    /// Whether this crate can actually produce/verify this algorithm in v0.1.
     pub fn is_implemented(self) -> bool {
         matches!(self, SigAlg::EdDSA)
     }

@@ -1,0 +1,18 @@
+[package]
+name = "mpp-conformance"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "Generates shared conformance vectors for cross-language testing."
+
+[[bin]]
+name = "generate-vectors"
+path = "src/main.rs"
+
+[dependencies]
+mpp-core = { path = "../crates/mpp-core" }
+mpp-crypto = { path = "../crates/mpp-crypto" }
+mpp-envelope = { path = "../crates/mpp-envelope" }
+serde_json.workspace = true
+hex.workspace = true

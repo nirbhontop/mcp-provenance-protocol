@@ -28,21 +28,40 @@ fn origin_envelope_signs_and_verifies() {
     let sk = SigningKey::from_seed(&[42u8; 32]);
     let content = sample_content();
 
-    let mut env =
-        Envelope::origin(&content, "application/json", sample_source(), HashAlg::Blake3).unwrap();
+    let mut env = Envelope::origin(
+        &content,
+        "application/json",
+        sample_source(),
+        HashAlg::Blake3,
+    )
+    .unwrap();
     env.sign(&sk).unwrap();
 
     // Serialize, then parse back under bounded limits (round-trip through the wire form).
     let wire = env.to_json().unwrap();
     let parsed = Envelope::from_json_slice(wire.as_bytes(), &Limits::default()).unwrap();
-    assert_eq!(parsed, env, "envelope must round-trip through JSON unchanged");
+    assert_eq!(
+        parsed, env,
+        "envelope must round-trip through JSON unchanged"
+    );
 
     let vk = sk.verifying_key();
     let verdict = parsed.object_verdict(&vk, &content);
 
-    assert!(verdict.integrity.is_pass(), "integrity: {:?}", verdict.integrity);
-    assert!(verdict.authenticity.is_pass(), "authenticity: {:?}", verdict.authenticity);
-    assert!(verdict.freshness.is_pass(), "freshness should pass (version present)");
+    assert!(
+        verdict.integrity.is_pass(),
+        "integrity: {:?}",
+        verdict.integrity
+    );
+    assert!(
+        verdict.authenticity.is_pass(),
+        "authenticity: {:?}",
+        verdict.authenticity
+    );
+    assert!(
+        verdict.freshness.is_pass(),
+        "freshness should pass (version present)"
+    );
     // Honesty: axes needing the DAG/policy are NOT claimed here.
     assert_eq!(verdict.trust, AxisState::NotApplicable);
     assert_eq!(verdict.completeness, AxisState::NotApplicable);
@@ -56,8 +75,13 @@ fn reserialized_content_still_verifies_integrity() {
     // not cosmetic ones).
     let sk = SigningKey::from_seed(&[7u8; 32]);
     let content = sample_content();
-    let mut env =
-        Envelope::origin(&content, "application/json", sample_source(), HashAlg::Blake3).unwrap();
+    let mut env = Envelope::origin(
+        &content,
+        "application/json",
+        sample_source(),
+        HashAlg::Blake3,
+    )
+    .unwrap();
     env.sign(&sk).unwrap();
 
     // Same data, different key order and whitespace.
@@ -74,8 +98,13 @@ fn reserialized_content_still_verifies_integrity() {
 fn tampered_content_fails_integrity() {
     let sk = SigningKey::from_seed(&[7u8; 32]);
     let content = sample_content();
-    let mut env =
-        Envelope::origin(&content, "application/json", sample_source(), HashAlg::Blake3).unwrap();
+    let mut env = Envelope::origin(
+        &content,
+        "application/json",
+        sample_source(),
+        HashAlg::Blake3,
+    )
+    .unwrap();
     env.sign(&sk).unwrap();
 
     let altered = json!({
@@ -84,7 +113,10 @@ fn tampered_content_fails_integrity() {
         "labels": ["bug", "hardware"],
         "state": "closed"   // changed value
     });
-    assert!(matches!(env.verify_integrity(&altered), AxisState::Fail { .. }));
+    assert!(matches!(
+        env.verify_integrity(&altered),
+        AxisState::Fail { .. }
+    ));
     // The signature over the envelope is still valid — integrity is a separate axis from
     // authenticity. This separation is the point.
     assert!(env.verify_authenticity(&sk.verifying_key()).is_pass());
@@ -94,8 +126,13 @@ fn tampered_content_fails_integrity() {
 fn tampered_envelope_field_fails_authenticity() {
     let sk = SigningKey::from_seed(&[7u8; 32]);
     let content = sample_content();
-    let mut env =
-        Envelope::origin(&content, "application/json", sample_source(), HashAlg::Blake3).unwrap();
+    let mut env = Envelope::origin(
+        &content,
+        "application/json",
+        sample_source(),
+        HashAlg::Blake3,
+    )
+    .unwrap();
     env.sign(&sk).unwrap();
 
     // Attacker edits a signed field (the origin) but keeps the old signature.
@@ -113,8 +150,13 @@ fn forged_signer_fails_authenticity() {
     let sk = SigningKey::from_seed(&[1u8; 32]);
     let attacker_vk = SigningKey::from_seed(&[2u8; 32]).verifying_key();
     let content = sample_content();
-    let mut env =
-        Envelope::origin(&content, "application/json", sample_source(), HashAlg::Blake3).unwrap();
+    let mut env = Envelope::origin(
+        &content,
+        "application/json",
+        sample_source(),
+        HashAlg::Blake3,
+    )
+    .unwrap();
     env.sign(&sk).unwrap();
 
     // Verifying against the wrong key must fail.

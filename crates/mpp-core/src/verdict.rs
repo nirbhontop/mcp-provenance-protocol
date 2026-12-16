@@ -44,10 +44,14 @@ pub enum Axis {
 #[serde(tag = "state", rename_all = "snake_case")]
 pub enum AxisState {
     Pass,
-    Fail { reason: String },
+    Fail {
+        reason: String,
+    },
     /// Evaluated, but the result is a graded value rather than pass/fail
     /// (e.g. completeness = 0.6, trust = T0).
-    Degraded { reason: String },
+    Degraded {
+        reason: String,
+    },
     NotApplicable,
 }
 

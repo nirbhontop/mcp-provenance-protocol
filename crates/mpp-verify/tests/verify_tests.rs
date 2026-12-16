@@ -22,8 +22,7 @@ fn sign(env: &mut Envelope, sk: &SigningKey) {
 }
 
 fn origin(sk: &SigningKey, content: &serde_json::Value) -> Envelope {
-    let mut env =
-        Envelope::origin(content, "application/json", source(), HashAlg::Blake3).unwrap();
+    let mut env = Envelope::origin(content, "application/json", source(), HashAlg::Blake3).unwrap();
     sign(&mut env, sk);
     env
 }
@@ -271,8 +270,7 @@ fn cross_operator_full_verdict() {
     ctx.add_content(&d.pid.0, cd)
         .add_key(&d.pid.0, sk3.verifying_key());
 
-    let verified =
-        build_and_verify(vec![a, b, d], &GraphLimits::default(), &ctx).unwrap();
+    let verified = build_and_verify(vec![a, b, d], &GraphLimits::default(), &ctx).unwrap();
 
     let mut policy = TrustPolicy::new(1);
     enroll(&mut policy, &sk1, "operator1", TrustTier::T1Known);
@@ -307,8 +305,7 @@ fn one_untrusted_ancestor_lowers_graph_tier() {
     ctx.add_content(&b.pid.0, cb)
         .add_key(&b.pid.0, sk2.verifying_key());
 
-    let verified =
-        build_and_verify(vec![a, b], &GraphLimits::default(), &ctx).unwrap();
+    let verified = build_and_verify(vec![a, b], &GraphLimits::default(), &ctx).unwrap();
 
     // Only enroll sk2, not sk1 — A is untrusted.
     let mut policy = TrustPolicy::new(1);
@@ -346,8 +343,7 @@ fn completeness_score_reflects_gaps() {
     ctx.add_content(&c.pid.0, json!({"d": 4}))
         .add_key(&c.pid.0, sk.verifying_key());
 
-    let verified =
-        build_and_verify(vec![a, b, c], &GraphLimits::default(), &ctx).unwrap();
+    let verified = build_and_verify(vec![a, b, c], &GraphLimits::default(), &ctx).unwrap();
 
     let policy = TrustPolicy::new(1);
     let result = evaluate(&verified, &policy);

@@ -22,8 +22,7 @@ fn sign(env: &mut Envelope, sk: &SigningKey) {
 }
 
 fn origin(sk: &SigningKey, content: &serde_json::Value) -> Envelope {
-    let mut env =
-        Envelope::origin(content, "application/json", source(), HashAlg::Blake3).unwrap();
+    let mut env = Envelope::origin(content, "application/json", source(), HashAlg::Blake3).unwrap();
     sign(&mut env, sk);
     env
 }
@@ -130,7 +129,12 @@ fn adv_04_missing_ancestors_create_gaps() {
     let b = derived(&sk, &cb, vec![(&a, &ca)]);
 
     // Only provide B.
-    let result = build_and_verify(vec![b], &GraphLimits::default(), &VerificationContext::new()).unwrap();
+    let result = build_and_verify(
+        vec![b],
+        &GraphLimits::default(),
+        &VerificationContext::new(),
+    )
+    .unwrap();
     assert!(result.graph.has_gaps());
     assert_eq!(result.verification.edges_missing_parent, 1);
 }
@@ -161,7 +165,13 @@ fn adv_05_cyclic_graph_rejected() {
             parent_field: None,
         }],
     };
-    let mut env_a = Envelope::derived(&json!({"a": 1}), "application/json", transform_a, HashAlg::Blake3).unwrap();
+    let mut env_a = Envelope::derived(
+        &json!({"a": 1}),
+        "application/json",
+        transform_a,
+        HashAlg::Blake3,
+    )
+    .unwrap();
     // Override the auto-generated PID.
     env_a.pid = mpp_core::ProvenanceId::new(&pid_a);
     sign(&mut env_a, &sk);
@@ -179,12 +189,21 @@ fn adv_05_cyclic_graph_rejected() {
             parent_field: None,
         }],
     };
-    let mut env_b = Envelope::derived(&json!({"b": 2}), "application/json", transform_b, HashAlg::Blake3).unwrap();
+    let mut env_b = Envelope::derived(
+        &json!({"b": 2}),
+        "application/json",
+        transform_b,
+        HashAlg::Blake3,
+    )
+    .unwrap();
     env_b.pid = mpp_core::ProvenanceId::new(&pid_b);
     sign(&mut env_b, &sk);
 
     let result = ProvenanceGraph::build(vec![env_a, env_b], &GraphLimits::default());
-    assert!(matches!(result, Err(mpp_lineage::LineageError::CycleDetected { .. })));
+    assert!(matches!(
+        result,
+        Err(mpp_lineage::LineageError::CycleDetected { .. })
+    ));
 }
 
 // === 6. Duplicate nodes ===
@@ -195,7 +214,10 @@ fn adv_06_duplicate_nodes_rejected() {
     let content = json!({"x": 1});
     let env = origin(&sk, &content);
     let result = ProvenanceGraph::build(vec![env.clone(), env], &GraphLimits::default());
-    assert!(matches!(result, Err(mpp_lineage::LineageError::DuplicateNode { .. })));
+    assert!(matches!(
+        result,
+        Err(mpp_lineage::LineageError::DuplicateNode { .. })
+    ));
 }
 
 // === 7. Conflicting parent claims ===
@@ -262,7 +284,10 @@ fn adv_12_unicode_content_digest_stable() {
 
     // Different Unicode content should fail.
     let different = json!({"emoji": "🔥", "cjk": "中文", "rtl": "عربي"});
-    assert!(matches!(env.verify_integrity(&different), AxisState::Fail { .. }));
+    assert!(matches!(
+        env.verify_integrity(&different),
+        AxisState::Fail { .. }
+    ));
 }
 
 // === 13. Oversized envelopes ===
@@ -302,7 +327,10 @@ fn adv_14_deep_graph_bounded() {
     let result = ProvenanceGraph::build(envs, &limits);
     assert!(matches!(
         result,
-        Err(mpp_lineage::LineageError::LimitExceeded { what: "graph depth", .. })
+        Err(mpp_lineage::LineageError::LimitExceeded {
+            what: "graph depth",
+            ..
+        })
     ));
 }
 
@@ -343,7 +371,13 @@ fn adv_15_wide_graph_bounded() {
         performed_at: "2026-12-15T00:00:01Z".into(),
         parents: parent_edges,
     };
-    let mut wide = Envelope::derived(&json!({"wide": true}), "application/json", transform, HashAlg::Blake3).unwrap();
+    let mut wide = Envelope::derived(
+        &json!({"wide": true}),
+        "application/json",
+        transform,
+        HashAlg::Blake3,
+    )
+    .unwrap();
     sign(&mut wide, &sk);
 
     let mut all: Vec<Envelope> = origins.into_iter().map(|(_, e)| e).collect();
@@ -369,9 +403,7 @@ fn adv_16_node_count_limit_enforced() {
         ..GraphLimits::default()
     };
 
-    let envs: Vec<Envelope> = (0..6)
-        .map(|i| origin(&sk, &json!({"n": i})))
-        .collect();
+    let envs: Vec<Envelope> = (0..6).map(|i| origin(&sk, &json!({"n": i}))).collect();
 
     let result = ProvenanceGraph::build(envs, &limits);
     assert!(matches!(

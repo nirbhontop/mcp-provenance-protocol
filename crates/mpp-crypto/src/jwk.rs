@@ -38,6 +38,9 @@ mod tests {
 
     #[test]
     fn distinct_keys_distinct_thumbprints() {
-        assert_ne!(ed25519_thumbprint(&[1u8; 32]), ed25519_thumbprint(&[2u8; 32]));
+        assert_ne!(
+            ed25519_thumbprint(&[1u8; 32]),
+            ed25519_thumbprint(&[2u8; 32])
+        );
     }
 }

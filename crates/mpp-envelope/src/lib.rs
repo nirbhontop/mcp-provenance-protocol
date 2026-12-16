@@ -96,8 +96,8 @@ impl Envelope {
             });
         }
         // serde_json enforces a recursion depth limit by default, bounding nesting attacks.
-        let env: Envelope =
-            serde_json::from_slice(bytes).map_err(|e| MppError::MalformedEnvelope(e.to_string()))?;
+        let env: Envelope = serde_json::from_slice(bytes)
+            .map_err(|e| MppError::MalformedEnvelope(e.to_string()))?;
         if env.object.size > limits.max_content_size {
             return Err(MppError::InputTooLarge {
                 what: "object.size",
@@ -129,7 +129,10 @@ impl Envelope {
             None => return AxisState::fail("envelope is unsigned"),
         };
         if !sig.alg.is_implemented() {
-            return AxisState::fail(format!("signature alg {:?} not implemented in v0.1", sig.alg));
+            return AxisState::fail(format!(
+                "signature alg {:?} not implemented in v0.1",
+                sig.alg
+            ));
         }
         let bytes = match self.signed_bytes() {
             Ok(b) => b,

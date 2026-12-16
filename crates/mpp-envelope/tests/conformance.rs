@@ -10,7 +10,11 @@ use std::fs;
 fn load_vector(name: &str) -> Value {
     let manifest = env!("CARGO_MANIFEST_DIR");
     // Go up two levels from crates/mpp-envelope to workspace root.
-    let ws = std::path::Path::new(manifest).parent().unwrap().parent().unwrap();
+    let ws = std::path::Path::new(manifest)
+        .parent()
+        .unwrap()
+        .parent()
+        .unwrap();
     let path = ws.join("conformance").join("vectors").join(name);
     let data = fs::read_to_string(&path).unwrap_or_else(|e| panic!("load {}: {e}", path.display()));
     serde_json::from_str(&data).unwrap()
@@ -24,8 +28,7 @@ fn origin_vector_verifies() {
     let sk = SigningKey::from_seed(seed_bytes.as_slice().try_into().unwrap());
     let vk = sk.verifying_key();
 
-    let env: Envelope =
-        serde_json::from_value(v["envelope"].clone()).unwrap();
+    let env: Envelope = serde_json::from_value(v["envelope"].clone()).unwrap();
     let content: Value = v["content"].clone();
 
     assert!(env.verify_authenticity(&vk).is_pass());
@@ -59,14 +62,16 @@ fn derived_vector_both_verify() {
 fn multi_parent_vector_verifies() {
     let v = load_vector("multi_parent_v0_1.json");
     let seeds: Vec<[u8; 32]> = v["seeds_hex"]
-        .as_array().unwrap()
+        .as_array()
+        .unwrap()
         .iter()
         .map(|s| hex_seed(s))
         .collect();
     let keys: Vec<SigningKey> = seeds.iter().map(|s| SigningKey::from_seed(s)).collect();
 
     let envelopes: Vec<Envelope> = v["envelopes"]
-        .as_array().unwrap()
+        .as_array()
+        .unwrap()
         .iter()
         .map(|e| serde_json::from_value(e.clone()).unwrap())
         .collect();
@@ -74,10 +79,14 @@ fn multi_parent_vector_verifies() {
     let contents: Vec<&Value> = v["contents"].as_array().unwrap().iter().collect();
 
     for (i, env) in envelopes.iter().enumerate() {
-        assert!(env.verify_authenticity(&keys[i].verifying_key()).is_pass(),
-            "envelope {i} authenticity failed");
-        assert!(env.verify_integrity(contents[i]).is_pass(),
-            "envelope {i} integrity failed");
+        assert!(
+            env.verify_authenticity(&keys[i].verifying_key()).is_pass(),
+            "envelope {i} authenticity failed"
+        );
+        assert!(
+            env.verify_integrity(contents[i]).is_pass(),
+            "envelope {i} integrity failed"
+        );
     }
 
     // Check multi-parent edges on envelope[2]
@@ -132,7 +141,11 @@ fn canonicalization_vectors_match() {
         assert_eq!(jcs_str, expected_jcs, "JCS mismatch for {name}");
 
         let digest = mpp_crypto::digest(HashAlg::Blake3, &jcs);
-        assert_eq!(digest.to_string(), expected_blake3, "BLAKE3 mismatch for {name}");
+        assert_eq!(
+            digest.to_string(),
+            expected_blake3,
+            "BLAKE3 mismatch for {name}"
+        );
     }
 }
 

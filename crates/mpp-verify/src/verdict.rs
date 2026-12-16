@@ -35,9 +35,7 @@ pub struct GraphVerdict {
 impl GraphVerdict {
     /// Whether all present nodes achieved T2 (verified provenance).
     pub fn all_t2(&self) -> bool {
-        self.nodes
-            .values()
-            .all(|v| v.tier >= TrustTier::T2Anchored)
+        self.nodes.values().all(|v| v.tier >= TrustTier::T2Anchored)
     }
 
     /// Whether all present nodes achieved at least T1 (authenticated).
@@ -58,10 +56,7 @@ impl GraphVerdict {
 /// - **T1**: Key in policy as active, signature verified, integrity verified.
 /// - **T2**: T1 requirements met AND all ancestors resolved with verified edges (complete
 ///   provenance). A node with any gap in its ancestry cannot reach T2.
-pub fn evaluate(
-    verified: &VerifiedGraph,
-    policy: &TrustPolicy,
-) -> GraphVerdict {
+pub fn evaluate(verified: &VerifiedGraph, policy: &TrustPolicy) -> GraphVerdict {
     let graph = &verified.graph;
     let gv = &verified.verification;
 
@@ -96,11 +91,7 @@ pub fn evaluate(
             .unwrap_or(AxisState::degraded("authenticity not evaluated"));
 
         // --- Trust axis (from policy) ---
-        let kid = envelope
-            .sig
-            .as_ref()
-            .map(|s| s.kid.as_str())
-            .unwrap_or("");
+        let kid = envelope.sig.as_ref().map(|s| s.kid.as_str()).unwrap_or("");
 
         let (key_tier, _vk, trust_reason) = policy.evaluate_key(kid);
 

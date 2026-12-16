@@ -27,7 +27,9 @@
 
 use base64::engine::general_purpose::URL_SAFE_NO_PAD as B64;
 use base64::Engine;
-use ed25519_dalek::{Signature, Signer, SigningKey as DalekSigning, Verifier, VerifyingKey as DalekVerifying};
+use ed25519_dalek::{
+    Signature, Signer, SigningKey as DalekSigning, Verifier, VerifyingKey as DalekVerifying,
+};
 use mpp_core::{Digest, HashAlg, MppError, SignerId};
 
 pub mod jwk;
@@ -149,7 +151,9 @@ impl VerifyingKey {
         }
         // Key-substitution guard: the header must name THIS key.
         if header.get("kid").and_then(|v| v.as_str()) != Some(self.kid().as_str()) {
-            return Err(MppError::BadKey("jws kid does not match verifying key".into()));
+            return Err(MppError::BadKey(
+                "jws kid does not match verifying key".into(),
+            ));
         }
 
         let sig_bytes = B64

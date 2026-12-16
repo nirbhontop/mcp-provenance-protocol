@@ -91,10 +91,7 @@ impl Default for VerificationContext {
 /// For each present node:
 /// 1. Verify signature (authenticity) if a key is provided.
 /// 2. Verify content integrity if content is provided.
-pub fn verify_graph(
-    graph: &ProvenanceGraph,
-    ctx: &VerificationContext,
-) -> GraphVerification {
+pub fn verify_graph(graph: &ProvenanceGraph, ctx: &VerificationContext) -> GraphVerification {
     let mut edges = Vec::new();
     let mut edges_passed = 0usize;
     let mut edges_failed = 0usize;

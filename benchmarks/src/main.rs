@@ -60,7 +60,12 @@ fn build_dag() -> Vec<Node> {
     a.sign(&k_github).unwrap();
     let a_digest = a.object.content.digest.clone();
     let a_pid = a.pid.clone();
-    nodes.push(Node { env: a, content: a_content, vk: k_github.verifying_key(), operator: "github" });
+    nodes.push(Node {
+        env: a,
+        content: a_content,
+        vk: k_github.verifying_key(),
+        operator: "github",
+    });
 
     // B — structured issue data, derived from A
     let b_content = json!({
@@ -68,7 +73,8 @@ fn build_dag() -> Vec<Node> {
         "component": "power", "reproducible": true
     });
     let mut b = Envelope::derived(
-        &b_content, "application/json",
+        &b_content,
+        "application/json",
         Transform {
             descriptor: "issue-parse".into(),
             actor: k_parser.signer_id(),
@@ -76,16 +82,23 @@ fn build_dag() -> Vec<Node> {
             parents: vec![edge(&a_pid, &a_digest)],
         },
         alg,
-    ).unwrap();
+    )
+    .unwrap();
     b.sign(&k_parser).unwrap();
     let b_digest = b.object.content.digest.clone();
     let b_pid = b.pid.clone();
-    nodes.push(Node { env: b, content: b_content, vk: k_parser.verifying_key(), operator: "parser" });
+    nodes.push(Node {
+        env: b,
+        content: b_content,
+        vk: k_parser.verifying_key(),
+        operator: "parser",
+    });
 
     // C — priority classification, derived from B
     let c_content = json!({ "priority": "high", "confidence": "0.82", "basis": "thermal+safety" });
     let mut c = Envelope::derived(
-        &c_content, "application/json",
+        &c_content,
+        "application/json",
         Transform {
             descriptor: "priority-classification".into(),
             actor: k_classifier.signer_id(),
@@ -93,11 +106,17 @@ fn build_dag() -> Vec<Node> {
             parents: vec![edge(&b_pid, &b_digest)],
         },
         alg,
-    ).unwrap();
+    )
+    .unwrap();
     c.sign(&k_classifier).unwrap();
     let c_digest = c.object.content.digest.clone();
     let c_pid = c.pid.clone();
-    nodes.push(Node { env: c, content: c_content, vk: k_classifier.verifying_key(), operator: "classifier" });
+    nodes.push(Node {
+        env: c,
+        content: c_content,
+        vk: k_classifier.verifying_key(),
+        operator: "classifier",
+    });
 
     // D — final assessment, derived from BOTH B and C (multi-parent, cross-operator)
     let d_content = json!({
@@ -105,7 +124,8 @@ fn build_dag() -> Vec<Node> {
         "recommended_action": "halt-shipments"
     });
     let mut d = Envelope::derived(
-        &d_content, "application/json",
+        &d_content,
+        "application/json",
         Transform {
             descriptor: "final-assessment".into(),
             actor: k_assessor.signer_id(),
@@ -113,16 +133,23 @@ fn build_dag() -> Vec<Node> {
             parents: vec![edge(&b_pid, &b_digest), edge(&c_pid, &c_digest)],
         },
         alg,
-    ).unwrap();
+    )
+    .unwrap();
     d.sign(&k_assessor).unwrap();
     let d_digest = d.object.content.digest.clone();
     let d_pid = d.pid.clone();
-    nodes.push(Node { env: d, content: d_content, vk: k_assessor.verifying_key(), operator: "assessor" });
+    nodes.push(Node {
+        env: d,
+        content: d_content,
+        vk: k_assessor.verifying_key(),
+        operator: "assessor",
+    });
 
     // E — agent response, derived from D
     let e_content = json!({ "message": "This issue is high priority; shipments should halt." });
     let mut e = Envelope::derived(
-        &e_content, "application/json",
+        &e_content,
+        "application/json",
         Transform {
             descriptor: "agent-response".into(),
             actor: k_responder.signer_id(),
@@ -130,9 +157,15 @@ fn build_dag() -> Vec<Node> {
             parents: vec![edge(&d_pid, &d_digest)],
         },
         alg,
-    ).unwrap();
+    )
+    .unwrap();
     e.sign(&k_responder).unwrap();
-    nodes.push(Node { env: e, content: e_content, vk: k_responder.verifying_key(), operator: "responder" });
+    nodes.push(Node {
+        env: e,
+        content: e_content,
+        vk: k_responder.verifying_key(),
+        operator: "responder",
+    });
 
     nodes
 }
@@ -154,7 +187,7 @@ struct Reconstruction {
     multi_parent_nodes: usize,
     integrity_ok: usize,
     authenticity_ok: usize,
-    edges_bound: usize,   // edge.content_digest matches the referenced parent's digest
+    edges_bound: usize, // edge.content_digest matches the referenced parent's digest
     edges_dangling: usize, // referenced parent not present (a gap)
     edges_mismatch: usize, // parent present but digest disagrees (tamper)
 }
@@ -260,11 +293,19 @@ fn git_short() -> String {
 
 fn main() {
     let commit = git_short();
-    let cpus = std::thread::available_parallelism().map(|n| n.get()).unwrap_or(0);
-    let now = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_secs();
+    let cpus = std::thread::available_parallelism()
+        .map(|n| n.get())
+        .unwrap_or(0);
+    let now = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap()
+        .as_secs();
 
-    println!("MPP workbench — commit {commit}, {}/{} , {cpus} logical CPUs, unix {now}\n",
-        std::env::consts::OS, std::env::consts::ARCH);
+    println!(
+        "MPP workbench — commit {commit}, {}/{} , {cpus} logical CPUs, unix {now}\n",
+        std::env::consts::OS,
+        std::env::consts::ARCH
+    );
 
     // ---- 1. Build and verify the worked DAG (the working principle, for real) ----
     println!("[1] Worked lineage DAG (GitHub issue → parse → classify → assess → respond)");
@@ -272,9 +313,18 @@ fn main() {
     let r = reconstruct(&nodes);
     let operators: Vec<&str> = nodes.iter().map(|n| n.operator).collect();
     println!("  operators (distinct keys): {}", operators.join(" → "));
-    println!("  objects={}  edges={}  multi_parent_nodes={}", r.objects, r.edges, r.multi_parent_nodes);
-    println!("  integrity_ok={}/{}  authenticity_ok={}/{}", r.integrity_ok, r.objects, r.authenticity_ok, r.objects);
-    println!("  edges_bound={}  dangling={}  mismatch={}", r.edges_bound, r.edges_dangling, r.edges_mismatch);
+    println!(
+        "  objects={}  edges={}  multi_parent_nodes={}",
+        r.objects, r.edges, r.multi_parent_nodes
+    );
+    println!(
+        "  integrity_ok={}/{}  authenticity_ok={}/{}",
+        r.integrity_ok, r.objects, r.authenticity_ok, r.objects
+    );
+    println!(
+        "  edges_bound={}  dangling={}  mismatch={}",
+        r.edges_bound, r.edges_dangling, r.edges_mismatch
+    );
     let dag_clean = r.integrity_ok == r.objects
         && r.authenticity_ok == r.objects
         && r.edges_bound == r.edges
@@ -288,11 +338,15 @@ fn main() {
     // 2a. Modify a mid-DAG source (B's content) after the fact.
     {
         let mut nodes = build_dag();
-        nodes[1].content = json!({ "id": 42, "summary": "TAMPERED", "component": "power", "reproducible": true });
+        nodes[1].content =
+            json!({ "id": 42, "summary": "TAMPERED", "component": "power", "reproducible": true });
         let integrity_b = nodes[1].env.verify_integrity(&nodes[1].content);
         let detected = matches!(integrity_b, AxisState::Fail { .. });
         println!("  modified-source(B): integrity fails = {detected}");
-        scenarios.insert("modified_source".into(), json!({ "tamper_detected": detected }));
+        scenarios.insert(
+            "modified_source".into(),
+            json!({ "tamper_detected": detected }),
+        );
     }
 
     // 2b. Forge a signature: re-sign D's envelope with the wrong (attacker) key.
@@ -303,7 +357,10 @@ fn main() {
         let auth = nodes[3].env.verify_authenticity(&nodes[3].vk);
         let detected = matches!(auth, AxisState::Fail { .. });
         println!("  forged-signature(D): authenticity fails under real key = {detected}");
-        scenarios.insert("forged_signature".into(), json!({ "tamper_detected": detected }));
+        scenarios.insert(
+            "forged_signature".into(),
+            json!({ "tamper_detected": detected }),
+        );
     }
 
     // 2c. Missing parent: drop B; D's edge to B becomes a dangling gap.
@@ -312,8 +369,14 @@ fn main() {
         nodes.remove(1); // remove B
         let r = reconstruct(&nodes);
         let detected = r.edges_dangling >= 1;
-        println!("  missing-parent(remove B): dangling edges detected = {detected} ({} dangling)", r.edges_dangling);
-        scenarios.insert("missing_parent".into(), json!({ "dangling_edges": r.edges_dangling, "detected": detected }));
+        println!(
+            "  missing-parent(remove B): dangling edges detected = {detected} ({} dangling)",
+            r.edges_dangling
+        );
+        scenarios.insert(
+            "missing_parent".into(),
+            json!({ "dangling_edges": r.edges_dangling, "detected": detected }),
+        );
     }
 
     // 2d. Tamper propagation: re-sign B over new content so its digest changes; D's pinned
@@ -321,11 +384,15 @@ fn main() {
     {
         let mut nodes = build_dag();
         let k_parser = SigningKey::from_seed(&[2u8; 32]);
-        let new_b_content = json!({ "id": 42, "summary": "altered", "component": "power", "reproducible": false });
+        let new_b_content =
+            json!({ "id": 42, "summary": "altered", "component": "power", "reproducible": false });
         let mut new_b = Envelope::derived(
-            &new_b_content, "application/json",
-            nodes[1].env.transform.clone().unwrap(), HashAlg::Blake3,
-        ).unwrap();
+            &new_b_content,
+            "application/json",
+            nodes[1].env.transform.clone().unwrap(),
+            HashAlg::Blake3,
+        )
+        .unwrap();
         new_b.sign(&k_parser).unwrap();
         nodes[1].env = new_b;
         nodes[1].content = new_b_content;
@@ -344,7 +411,10 @@ fn main() {
         let r = reconstruct(&nodes);
         let stable = r.edges_bound == r.edges && r.integrity_ok == r.objects;
         println!("  reordered-records(reverse bag): reconstruction stable = {stable}");
-        scenarios.insert("reordered_records".into(), json!({ "reconstruction_stable": stable }));
+        scenarios.insert(
+            "reordered_records".into(),
+            json!({ "reconstruction_stable": stable }),
+        );
     }
     println!();
 
@@ -356,21 +426,36 @@ fn main() {
         "issue": 42, "title": "Widget overheats under load",
         "body": "Device hits 95C after 10 minutes.", "labels": ["bug","hardware"], "state": "open"
     });
-    let base = Envelope::origin(&content, "application/json", SourceInfo {
-        origin_id: "github.com/acme/widgets#issue/42".into(),
-        source_version: "etag:\"a1b2c3\"".into(),
-        observed_at: "2026-12-13T10:00:00Z".into(),
-    }, HashAlg::Blake3).unwrap();
+    let base = Envelope::origin(
+        &content,
+        "application/json",
+        SourceInfo {
+            origin_id: "github.com/acme/widgets#issue/42".into(),
+            source_version: "etag:\"a1b2c3\"".into(),
+            observed_at: "2026-12-13T10:00:00Z".into(),
+        },
+        HashAlg::Blake3,
+    )
+    .unwrap();
     let mut signed = base.clone();
     signed.sign(&sk).unwrap();
 
     let n = 20_000;
-    let sign_s = time_ns(n, || { let mut e = base.clone(); e.sign(&sk).unwrap(); });
-    let auth_s = time_ns(n, || { let _ = signed.verify_authenticity(&vk); });
-    let integ_s = time_ns(n, || { let _ = signed.verify_integrity(&content); });
+    let sign_s = time_ns(n, || {
+        let mut e = base.clone();
+        e.sign(&sk).unwrap();
+    });
+    let auth_s = time_ns(n, || {
+        let _ = signed.verify_authenticity(&vk);
+    });
+    let integ_s = time_ns(n, || {
+        let _ = signed.verify_integrity(&content);
+    });
 
     let payload = mpp_envelope::jcs_bytes(&content).unwrap();
-    let digest_s = time_ns(n, || { let _ = hash_bytes(HashAlg::Blake3, &payload); });
+    let digest_s = time_ns(n, || {
+        let _ = hash_bytes(HashAlg::Blake3, &payload);
+    });
 
     let t_sign = summarize("sign (origin envelope)", &sign_s);
     let t_auth = summarize("verify_authenticity", &auth_s);

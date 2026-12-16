@@ -58,7 +58,8 @@ fn generate_origin_vector(out: &str) {
     fs::write(
         format!("{out}/origin_v0_1.json"),
         serde_json::to_string_pretty(&vector).unwrap(),
-    ).unwrap();
+    )
+    .unwrap();
 }
 
 fn generate_derived_vector(out: &str) {
@@ -74,7 +75,8 @@ fn generate_derived_vector(out: &str) {
         source_version: "v1".into(),
         observed_at: "2026-12-13T10:00:00Z".into(),
     };
-    let mut env_a = Envelope::origin(&content_a, "application/json", source, HashAlg::Blake3).unwrap();
+    let mut env_a =
+        Envelope::origin(&content_a, "application/json", source, HashAlg::Blake3).unwrap();
     env_a.sign(&sk_a).unwrap();
 
     // Derived by server B
@@ -91,7 +93,8 @@ fn generate_derived_vector(out: &str) {
             parent_field: None,
         }],
     };
-    let mut env_b = Envelope::derived(&content_b, "application/json", transform, HashAlg::Blake3).unwrap();
+    let mut env_b =
+        Envelope::derived(&content_b, "application/json", transform, HashAlg::Blake3).unwrap();
     env_b.sign(&sk_b).unwrap();
 
     let vector = json!({
@@ -109,7 +112,8 @@ fn generate_derived_vector(out: &str) {
     fs::write(
         format!("{out}/derived_v0_1.json"),
         serde_json::to_string_pretty(&vector).unwrap(),
-    ).unwrap();
+    )
+    .unwrap();
 }
 
 fn generate_multi_parent_vector(out: &str) {
@@ -131,10 +135,12 @@ fn generate_multi_parent_vector(out: &str) {
         observed_at: "2026-12-13T10:00:30Z".into(),
     };
 
-    let mut env_1 = Envelope::origin(&content_1, "application/json", src1, HashAlg::Blake3).unwrap();
+    let mut env_1 =
+        Envelope::origin(&content_1, "application/json", src1, HashAlg::Blake3).unwrap();
     env_1.sign(&keys[0]).unwrap();
 
-    let mut env_2 = Envelope::origin(&content_2, "application/json", src2, HashAlg::Blake3).unwrap();
+    let mut env_2 =
+        Envelope::origin(&content_2, "application/json", src2, HashAlg::Blake3).unwrap();
     env_2.sign(&keys[1]).unwrap();
 
     // Derived from both
@@ -160,7 +166,8 @@ fn generate_multi_parent_vector(out: &str) {
             },
         ],
     };
-    let mut env_3 = Envelope::derived(&content_3, "application/json", transform, HashAlg::Blake3).unwrap();
+    let mut env_3 =
+        Envelope::derived(&content_3, "application/json", transform, HashAlg::Blake3).unwrap();
     env_3.sign(&keys[2]).unwrap();
 
     let vector = json!({
@@ -178,7 +185,8 @@ fn generate_multi_parent_vector(out: &str) {
     fs::write(
         format!("{out}/multi_parent_v0_1.json"),
         serde_json::to_string_pretty(&vector).unwrap(),
-    ).unwrap();
+    )
+    .unwrap();
 }
 
 fn generate_cross_signer_graph(out: &str) {
@@ -192,56 +200,108 @@ fn generate_cross_signer_graph(out: &str) {
     let content_d = json!({"node": "D", "data": "merged report from A+C"});
     let content_e = json!({"node": "E", "data": "final summary from B+D"});
 
-    let mut env_a = Envelope::origin(&content_a, "application/json", SourceInfo {
-        origin_id: "github".into(), source_version: "v1".into(), observed_at: "2026-12-13T10:00:00Z".into(),
-    }, HashAlg::Blake3).unwrap();
+    let mut env_a = Envelope::origin(
+        &content_a,
+        "application/json",
+        SourceInfo {
+            origin_id: "github".into(),
+            source_version: "v1".into(),
+            observed_at: "2026-12-13T10:00:00Z".into(),
+        },
+        HashAlg::Blake3,
+    )
+    .unwrap();
     env_a.sign(&keys[0]).unwrap();
 
-    let mut env_b = Envelope::derived(&content_b, "application/json", Transform {
-        descriptor: "classify".into(), actor: keys[1].signer_id(),
-        performed_at: "2026-12-13T10:01:00Z".into(),
-        parents: vec![ParentEdge {
-            pid: env_a.pid.clone(), content_digest: env_a.object.content.digest.clone(),
-            relation: Relation::WasDerivedFrom, field: None, parent_field: None,
-        }],
-    }, HashAlg::Blake3).unwrap();
+    let mut env_b = Envelope::derived(
+        &content_b,
+        "application/json",
+        Transform {
+            descriptor: "classify".into(),
+            actor: keys[1].signer_id(),
+            performed_at: "2026-12-13T10:01:00Z".into(),
+            parents: vec![ParentEdge {
+                pid: env_a.pid.clone(),
+                content_digest: env_a.object.content.digest.clone(),
+                relation: Relation::WasDerivedFrom,
+                field: None,
+                parent_field: None,
+            }],
+        },
+        HashAlg::Blake3,
+    )
+    .unwrap();
     env_b.sign(&keys[1]).unwrap();
 
-    let mut env_c = Envelope::origin(&content_c, "application/json", SourceInfo {
-        origin_id: "jira".into(), source_version: "v3".into(), observed_at: "2026-12-13T10:00:30Z".into(),
-    }, HashAlg::Blake3).unwrap();
+    let mut env_c = Envelope::origin(
+        &content_c,
+        "application/json",
+        SourceInfo {
+            origin_id: "jira".into(),
+            source_version: "v3".into(),
+            observed_at: "2026-12-13T10:00:30Z".into(),
+        },
+        HashAlg::Blake3,
+    )
+    .unwrap();
     env_c.sign(&keys[2]).unwrap();
 
-    let mut env_d = Envelope::derived(&content_d, "application/json", Transform {
-        descriptor: "merge".into(), actor: keys[3].signer_id(),
-        performed_at: "2026-12-13T10:02:00Z".into(),
-        parents: vec![
-            ParentEdge {
-                pid: env_a.pid.clone(), content_digest: env_a.object.content.digest.clone(),
-                relation: Relation::WasDerivedFrom, field: None, parent_field: None,
-            },
-            ParentEdge {
-                pid: env_c.pid.clone(), content_digest: env_c.object.content.digest.clone(),
-                relation: Relation::WasDerivedFrom, field: None, parent_field: None,
-            },
-        ],
-    }, HashAlg::Blake3).unwrap();
+    let mut env_d = Envelope::derived(
+        &content_d,
+        "application/json",
+        Transform {
+            descriptor: "merge".into(),
+            actor: keys[3].signer_id(),
+            performed_at: "2026-12-13T10:02:00Z".into(),
+            parents: vec![
+                ParentEdge {
+                    pid: env_a.pid.clone(),
+                    content_digest: env_a.object.content.digest.clone(),
+                    relation: Relation::WasDerivedFrom,
+                    field: None,
+                    parent_field: None,
+                },
+                ParentEdge {
+                    pid: env_c.pid.clone(),
+                    content_digest: env_c.object.content.digest.clone(),
+                    relation: Relation::WasDerivedFrom,
+                    field: None,
+                    parent_field: None,
+                },
+            ],
+        },
+        HashAlg::Blake3,
+    )
+    .unwrap();
     env_d.sign(&keys[3]).unwrap();
 
-    let mut env_e = Envelope::derived(&content_e, "application/json", Transform {
-        descriptor: "summarize".into(), actor: keys[4].signer_id(),
-        performed_at: "2026-12-13T10:03:00Z".into(),
-        parents: vec![
-            ParentEdge {
-                pid: env_b.pid.clone(), content_digest: env_b.object.content.digest.clone(),
-                relation: Relation::WasDerivedFrom, field: None, parent_field: None,
-            },
-            ParentEdge {
-                pid: env_d.pid.clone(), content_digest: env_d.object.content.digest.clone(),
-                relation: Relation::WasDerivedFrom, field: None, parent_field: None,
-            },
-        ],
-    }, HashAlg::Blake3).unwrap();
+    let mut env_e = Envelope::derived(
+        &content_e,
+        "application/json",
+        Transform {
+            descriptor: "summarize".into(),
+            actor: keys[4].signer_id(),
+            performed_at: "2026-12-13T10:03:00Z".into(),
+            parents: vec![
+                ParentEdge {
+                    pid: env_b.pid.clone(),
+                    content_digest: env_b.object.content.digest.clone(),
+                    relation: Relation::WasDerivedFrom,
+                    field: None,
+                    parent_field: None,
+                },
+                ParentEdge {
+                    pid: env_d.pid.clone(),
+                    content_digest: env_d.object.content.digest.clone(),
+                    relation: Relation::WasDerivedFrom,
+                    field: None,
+                    parent_field: None,
+                },
+            ],
+        },
+        HashAlg::Blake3,
+    )
+    .unwrap();
     env_e.sign(&keys[4]).unwrap();
 
     let vector = json!({
@@ -263,7 +323,8 @@ fn generate_cross_signer_graph(out: &str) {
     fs::write(
         format!("{out}/cross_signer_graph_v0_1.json"),
         serde_json::to_string_pretty(&vector).unwrap(),
-    ).unwrap();
+    )
+    .unwrap();
 }
 
 fn generate_invalid_vectors(out: &str) {
@@ -271,9 +332,17 @@ fn generate_invalid_vectors(out: &str) {
 
     let content = json!({"valid": true});
     let source = SourceInfo {
-        origin_id: "test".into(), source_version: "v1".into(), observed_at: "2026-12-13T10:00:00Z".into(),
+        origin_id: "test".into(),
+        source_version: "v1".into(),
+        observed_at: "2026-12-13T10:00:00Z".into(),
     };
-    let mut env = Envelope::origin(&content, "application/json", source.clone(), HashAlg::Blake3).unwrap();
+    let mut env = Envelope::origin(
+        &content,
+        "application/json",
+        source.clone(),
+        HashAlg::Blake3,
+    )
+    .unwrap();
     env.sign(&sk).unwrap();
 
     // 1. Tampered content
@@ -309,7 +378,8 @@ fn generate_invalid_vectors(out: &str) {
     fs::write(
         format!("{out}/invalid_v0_1.json"),
         serde_json::to_string_pretty(&vector).unwrap(),
-    ).unwrap();
+    )
+    .unwrap();
 }
 
 fn generate_canonicalization_vectors(out: &str) {
@@ -319,8 +389,14 @@ fn generate_canonicalization_vectors(out: &str) {
         ("empty_array", json!([])),
         ("nested", json!({"z": 1, "a": {"c": 3, "b": 2}})),
         ("unicode", json!({"café": "naïve", "日本語": "テスト"})),
-        ("numbers", json!({"zero": 0, "neg_zero": 0.0, "pi": 3.141592653589793, "large": 1e20})),
-        ("escapes", json!({"tab": "\t", "newline": "\n", "quote": "\"", "backslash": "\\"})),
+        (
+            "numbers",
+            json!({"zero": 0, "neg_zero": 0.0, "pi": 3.141592653589793, "large": 1e20}),
+        ),
+        (
+            "escapes",
+            json!({"tab": "\t", "newline": "\n", "quote": "\"", "backslash": "\\"}),
+        ),
         ("null_value", json!({"key": null})),
         ("bool_values", json!({"t": true, "f": false})),
     ];
@@ -329,11 +405,14 @@ fn generate_canonicalization_vectors(out: &str) {
     for (name, value) in &cases {
         let jcs = mpp_envelope::jcs_bytes(value).unwrap();
         let digest = mpp_crypto::digest(HashAlg::Blake3, &jcs);
-        results.insert(name.to_string(), json!({
-            "input": value,
-            "jcs_utf8": String::from_utf8(jcs).unwrap(),
-            "blake3": digest.to_string(),
-        }));
+        results.insert(
+            name.to_string(),
+            json!({
+                "input": value,
+                "jcs_utf8": String::from_utf8(jcs).unwrap(),
+                "blake3": digest.to_string(),
+            }),
+        );
     }
 
     let vector = json!({
@@ -344,5 +423,6 @@ fn generate_canonicalization_vectors(out: &str) {
     fs::write(
         format!("{out}/canonicalization_v0_1.json"),
         serde_json::to_string_pretty(&vector).unwrap(),
-    ).unwrap();
+    )
+    .unwrap();
 }

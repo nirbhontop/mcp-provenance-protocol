@@ -87,7 +87,12 @@ impl ProvenanceGraph {
             let parent_pids: Vec<String> = env
                 .transform
                 .as_ref()
-                .map(|t| t.parents.iter().map(|p| p.pid.as_str().to_string()).collect())
+                .map(|t| {
+                    t.parents
+                        .iter()
+                        .map(|p| p.pid.as_str().to_string())
+                        .collect()
+                })
                 .unwrap_or_default();
 
             // Check per-node parent limit.

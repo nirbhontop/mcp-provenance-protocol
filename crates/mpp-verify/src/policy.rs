@@ -75,12 +75,7 @@ impl TrustPolicy {
     }
 
     /// Rotate a key: mark the old key as rotated and enroll the new key.
-    pub fn rotate(
-        &mut self,
-        old_kid: &str,
-        new_entry: KeyEntry,
-        rotated_at: String,
-    ) -> bool {
+    pub fn rotate(&mut self, old_kid: &str, new_entry: KeyEntry, rotated_at: String) -> bool {
         let new_kid = new_entry.kid.clone();
         if let Some(old) = self.keys.get_mut(old_kid) {
             old.status = KeyStatus::Rotated {

@@ -20,9 +20,7 @@ pub enum LineageError {
         cycle: Vec<String>,
     },
     /// Duplicate envelope: same PID with different content.
-    DuplicateNode {
-        pid: String,
-    },
+    DuplicateNode { pid: String },
 }
 
 impl fmt::Display for LineageError {

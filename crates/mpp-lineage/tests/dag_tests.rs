@@ -24,8 +24,7 @@ fn sign(env: &mut Envelope, sk: &SigningKey) {
 
 /// Build a simple origin envelope.
 fn origin(sk: &SigningKey, content: &serde_json::Value) -> Envelope {
-    let mut env =
-        Envelope::origin(content, "application/json", source(), HashAlg::Blake3).unwrap();
+    let mut env = Envelope::origin(content, "application/json", source(), HashAlg::Blake3).unwrap();
     sign(&mut env, sk);
     env
 }
@@ -326,9 +325,7 @@ fn rejects_too_many_nodes() {
         ..GraphLimits::default()
     };
 
-    let envs: Vec<Envelope> = (0..3)
-        .map(|i| origin(&sk, &json!({"n": i})))
-        .collect();
+    let envs: Vec<Envelope> = (0..3).map(|i| origin(&sk, &json!({"n": i}))).collect();
 
     let result = ProvenanceGraph::build(envs, &limits);
     assert!(matches!(
@@ -466,8 +463,7 @@ fn readme_example_full_graph() {
     ctx.add_content(&e.pid.0, ce)
         .add_key(&e.pid.0, sk_agent.verifying_key());
 
-    let result =
-        build_and_verify(vec![a, b, c, d, e], &GraphLimits::default(), &ctx).unwrap();
+    let result = build_and_verify(vec![a, b, c, d, e], &GraphLimits::default(), &ctx).unwrap();
 
     let g = &result.graph;
     assert_eq!(g.nodes.len(), 5);

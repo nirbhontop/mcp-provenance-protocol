@@ -8,7 +8,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@900&family=IBM+Plex+Mono:wght@400;500;700&family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
+html,body{overflow-x:hidden}
 body{margin:0;background:#e5e3dc}
+*,*::before,*::after{box-sizing:border-box}
+img,svg,table{max-width:100%}
+h1,h2,h3{overflow-wrap:break-word}
 a{color:inherit;text-decoration:none}
 button{background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer}
 .nav a{padding:8px 0;color:#585852}.nav a:hover{color:#141414;text-decoration:underline;text-underline-offset:5px}
@@ -27,7 +31,7 @@ pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .m11{font:400 11px/1.6 'IBM Plex Mono',monospace}
 .note{font-size:12px;line-height:1.6;color:#585852}
 .stat{display:block;font:800 clamp(22px,3.1vw,45px)/1.05 'Manrope',Arial,sans-serif;letter-spacing:-.045em}
-.card{flex:0 0 clamp(300px,38vw,520px);box-sizing:border-box;padding:clamp(20px,3vw,40px);border:1px solid #bdbbb3;margin-right:-1px;background:#eeece6}
+.card{flex:0 0 clamp(min(300px,85vw),38vw,520px);box-sizing:border-box;padding:clamp(20px,3vw,40px);border:1px solid #bdbbb3;margin-right:-1px;background:#eeece6}
 .card pre{min-height:90px;padding-block:18px;border-block:1px solid #bdbbb3;font:400 11px/1.8 'IBM Plex Mono',monospace}
 .arch{padding:clamp(20px,3vw,32px);border:1px solid #bdbbb3;margin:0 -1px -1px 0;background:#eeece6}
 .code{background:#141414;color:#eeece6;padding:22px;font:400 12px/1.8 'IBM Plex Mono',monospace}
@@ -52,10 +56,10 @@ MPP</a>
 
 <section style="width:min(100%,1440px);margin-inline:auto;padding:43px clamp(20px,5vw,80px) 32px;box-sizing:border-box">
 <span class="k" style="display:block;margin-bottom:14px">Provenance protocol / Rust + TypeScript</span>
-<h1 style="margin:12px 0 23px;font:900 clamp(78px,20vw,310px)/.89 'Barlow Condensed',Impact,'Arial Narrow',sans-serif;letter-spacing:-.02em">PROVENANCE</h1>
+<h1 style="margin:12px 0 23px;font:900 clamp(40px,min(19vw,24vh),310px)/.89 'Barlow Condensed',Impact,'Arial Narrow',sans-serif;letter-spacing:-.02em">PROVENANCE</h1>
 <div style="display:flex;flex-wrap:wrap;gap:20px 40px;align-items:flex-start">
-<h2 style="flex:1 1 420px;margin:0;font:800 clamp(34px,5vw,69px)/1.04 'Manrope',Arial,sans-serif;letter-spacing:-.045em"><span>Verifiable lineage</span> <span style="display:block">across MCP servers.</span></h2>
-<div style="flex:0.7 1 320px">
+<h2 style="flex:1 1 min(100%,420px);margin:0;font:800 clamp(34px,5vw,69px)/1.04 'Manrope',Arial,sans-serif;letter-spacing:-.045em"><span>Verifiable lineage</span> <span style="display:block">across MCP servers.</span></h2>
+<div style="flex:0.7 1 min(100%,320px)">
 <p style="margin:0 0 15px">MPP is a signed, content-addressed provenance envelope for MCP JSON-RPC results. It tracks multi-parent data derivation across independent servers, reconstructs the full lineage DAG, and evaluates trust without ever equating authenticity with truthfulness.</p>
 <div style="display:flex;flex-wrap:wrap;gap:16px 24px;align-items:center">
 <a class="btn" href="https://github.com/nirbhontop/mcp-provenance-protocol">Read the source <span aria-hidden="true">↗</span></a>
@@ -64,7 +68,7 @@ MPP</a>
 </div>
 </div>
 
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;border-block:1px solid #bdbbb3;padding-block:15px;margin-top:24px">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;border-block:1px solid #bdbbb3;padding-block:15px;margin-top:24px">
 <div><strong class="stat">80</strong><span class="m11" style="display:block;margin-top:7px;color:#585852">passing tests</span><span class="m11" style="display:block;color:#585852">68 Rust / 12 TypeScript / 0 failed</span></div>
 <div><strong class="stat">6 crates</strong><span class="m11" style="display:block;margin-top:7px;color:#585852">core, crypto, envelope, lineage, verify, conformance</span><span class="m11" style="display:block;color:#585852">+ independent TypeScript SDK</span></div>
 <div><strong class="stat">T0 → T2</strong><span class="m11" style="display:block;margin-top:7px;color:#585852">three trust tiers, six verdict axes</span><span class="m11" style="display:block;color:#585852">authenticity ≠ truthfulness</span></div>
@@ -115,7 +119,7 @@ MPP</a>
 <section class="sec" id="axes"><div class="w">
 <div style="margin-bottom:28px"><h2 class="h2">Six axes of verification.</h2></div>
 <p style="margin:0 0 20px;font-size:14px" id="ai">Choose an axis to see what MPP evaluates and what it deliberately does not.</p>
-<ol aria-describedby="ai" style="list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:clamp(16px,3vw,42px)">
+<ol aria-describedby="ai" style="list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:clamp(16px,3vw,42px)">
 <sc-for list="{{axes}}" as="a" hint-placeholder-count="6">
 <li style="padding:0 0 18px;border-top:2px solid {{a.line}}">
 <h3 style="margin:0"><button type="button" aria-pressed="{{ a.on }}" onClick="{{ a.pick }}" style="display:block;width:100%;text-align:left;padding:14px 0 10px">
@@ -126,11 +130,11 @@ MPP</a>
 </sc-for>
 </ol>
 <div style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start;padding:clamp(18px,3vw,30px);border:1px solid #bdbbb3;background:#eeece6;margin-top:34px" aria-live="polite">
-<div style="flex:1 1 380px;min-height:110px">
+<div style="flex:1 1 min(100%,380px);min-height:110px">
 <h3 style="margin:0 0 9px;font:800 clamp(22px,2.6vw,34px)/1.15 'Manrope',Arial,sans-serif;letter-spacing:-.045em">{{axis.title}}</h3>
 <p style="margin:0;max-width:62ch;font-size:14px">{{axis.body}}</p>
 </div>
-<div style="flex:0 1 200px"><strong style="display:block;font:800 clamp(24px,3vw,36px)/1.1 'Manrope',Arial,sans-serif;letter-spacing:-.04em">{{axis.stat}}</strong><span class="m11" style="display:block;margin-top:8px;color:#585852">{{axis.statLabel}}</span></div>
+<div style="flex:0 1 min(100%,200px)"><strong style="display:block;font:800 clamp(24px,3vw,36px)/1.1 'Manrope',Arial,sans-serif;letter-spacing:-.04em">{{axis.stat}}</strong><span class="m11" style="display:block;margin-top:8px;color:#585852">{{axis.statLabel}}</span></div>
 </div>
 <p class="note" style="margin:12px 0 0">MPP has no correctness axis. A signature over a lie is a valid signature over a lie. The verdict says who asserted what, not whether the assertion is true.</p>
 </div></section>
@@ -164,20 +168,20 @@ T2: T1 + complete ancestry</pre><p style="margin:25px 0 0;font-size:14px">The tr
 </sc-for>
 </div>
 <div style="display:flex;flex-wrap:wrap;gap:30px 60px;padding-block:36px">
-<div style="flex:1 1 320px;min-width:0">
+<div style="flex:1 1 min(100%,320px);min-width:0">
 <span class="k">{{envType.tag}}</span>
 <h3 class="h3" style="margin:12px 0 16px;font-size:clamp(24px,2.6vw,34px)">{{envType.title}}</h3>
 <p style="margin:0 0 18px;font-size:15px">{{envType.body}}</p>
 <ol style="margin:0;padding-left:22px;font-size:14px;line-height:1.8"><sc-for list="{{envType.steps}}" as="s" hint-placeholder-count="3"><li>{{s}}</li></sc-for></ol>
 </div>
-<div style="flex:1 1 320px;min-width:0;display:flex;flex-direction:column;gap:14px">
+<div style="flex:1 1 min(100%,320px);min-width:0;display:flex;flex-direction:column;gap:14px">
 <div class="m11" style="display:flex;justify-content:space-between"><span>Envelope</span><span>Signed view</span></div>
 <pre class="code">{{envType.code}}</pre>
 </div>
 </div>
 <div style="display:flex;flex-wrap:wrap;gap:20px 60px;border-top:1px solid #bdbbb3;padding-top:20px" aria-live="polite">
-<div style="flex:1 1 280px"><strong style="display:block;font:800 clamp(24px,3vw,36px)/1.1 'Manrope',Arial,sans-serif;letter-spacing:-.04em">{{envType.stat}}</strong><span class="m11" style="display:block;margin-top:8px;color:#585852">{{envType.statLabel}}</span></div>
-<p style="flex:1 1 280px;margin:0;font-size:13px">Every envelope is content-addressed: its PID is <code>mpp:obj:&lt;digest-hex&gt;</code>. The same content always gets the same PID regardless of who signs it or when.</p>
+<div style="flex:1 1 min(100%,280px)"><strong style="display:block;font:800 clamp(24px,3vw,36px)/1.1 'Manrope',Arial,sans-serif;letter-spacing:-.04em">{{envType.stat}}</strong><span class="m11" style="display:block;margin-top:8px;color:#585852">{{envType.statLabel}}</span></div>
+<p style="flex:1 1 min(100%,280px);margin:0;font-size:13px">Every envelope is content-addressed: its PID is <code>mpp:obj:&lt;digest-hex&gt;</code>. The same content always gets the same PID regardless of who signs it or when.</p>
 </div>
 </div></section>
 
@@ -196,7 +200,7 @@ T2: T1 + complete ancestry</pre><p style="margin:25px 0 0;font-size:14px">The tr
 <tr style="border-top:1px solid #bdbbb3"><td style="padding:12px 0">ts-sdk</td><td>12</td><td>Cross-language conformance, JCS, digests, signatures</td></tr>
 </tbody></table>
 </div>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;border-block:1px solid #bdbbb3;padding-block:15px;margin-top:18px">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;border-block:1px solid #bdbbb3;padding-block:15px;margin-top:18px">
 <div><strong class="stat">16 classes</strong><span class="m11" style="display:block;margin-top:7px;color:#585852">adversarial attack scenarios tested</span></div>
 <div><strong class="stat">6 vectors</strong><span class="m11" style="display:block;margin-top:7px;color:#585852">shared conformance fixtures, both languages</span></div>
 <div><strong class="stat">0 unsafe</strong><span class="m11" style="display:block;margin-top:7px;color:#585852">#![forbid(unsafe_code)] on every crate</span></div>
@@ -206,7 +210,7 @@ T2: T1 + complete ancestry</pre><p style="margin:25px 0 0;font-size:14px">The tr
 
 <section class="sec"><div class="w">
 <div style="margin-bottom:28px"><h2 class="h2">Protocol architecture.</h2></div>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))">
 <div class="arch"><div class="m11">mpp-core</div><h3 class="h3" style="margin:24px 0 14px;font-size:clamp(22px,2.4vw,30px)">Domain types</h3><p style="margin:0;font-size:14px">Digests, identifiers, PROV relations, trust tiers, the 6-axis verdict. No I/O, no crypto — pure vocabulary shared by every crate.</p></div>
 <div class="arch"><div class="m11">mpp-crypto</div><h3 class="h3" style="margin:24px 0 14px;font-size:clamp(22px,2.4vw,30px)">Signing primitives</h3><p style="margin:0;font-size:14px">BLAKE3 + SHA-256 digests, Ed25519 detached JWS (RFC 7515), RFC 7638 JWK thumbprints. Thin wrappers over audited crates.</p></div>
 <div class="arch"><div class="m11">mpp-envelope</div><h3 class="h3" style="margin:24px 0 14px;font-size:clamp(22px,2.4vw,30px)">Envelope schema</h3><p style="margin:0;font-size:14px">JCS canonicalization, bounded parsing, sign and verify. The signed view excludes sig and anchor so SCITT receipts attach post-signing.</p></div>
@@ -217,8 +221,8 @@ T2: T1 + complete ancestry</pre><p style="margin:25px 0 0;font-size:14px">The tr
 </div></section>
 
 <section class="sec"><div class="w" style="display:flex;flex-wrap:wrap;gap:30px 60px;align-items:flex-start">
-<div style="flex:1 1 300px"><h2 class="h2">Honest assessment.</h2></div>
-<div style="flex:1 1 380px">
+<div style="flex:1 1 min(100%,300px)"><h2 class="h2">Honest assessment.</h2></div>
+<div style="flex:1 1 min(100%,380px)">
 <div style="border-block:1px solid #bdbbb3;padding-block:15px"><strong class="stat">Composition</strong><span class="m11" style="display:block;margin-top:7px;color:#585852">not a novel primitive</span></div>
 <p style="margin:16px 0 0;font-size:14px">MPP combines Ed25519, JCS, BLAKE3, JWS, and W3C PROV vocabulary into a specific, interoperable specification for MCP data provenance. Every building block is reused and attributed. The contribution is pinning the decisions needed for cross-implementation interoperability in this domain.</p>
 <p class="note" style="margin:12px 0 0">MPP will never claim: transformation correctness, source truthfulness, flow prevention, identity issuance, completeness against a lying omitter, or anything requiring an LLM to verify. <a href="https://github.com/nirbhontop/mcp-provenance-protocol/blob/main/research/WHY_MPP.md" style="text-decoration:underline;text-underline-offset:3px">Read the full analysis</a>.</p>
